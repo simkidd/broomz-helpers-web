@@ -1,0 +1,138 @@
+/* Hallmark · Broomz neo-brutalist system */
+/* critique: replace the quiet corporate shell with a direct, high-contrast service desk. */
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #071b3b;
+  --color-corporate: #102b55;
+  --color-gold: #c69a36;
+  --color-gold-dark: #9c7621;
+  --color-paper: #f7f7f5;
+  --color-ink: #1a2433;
+  --color-muted: #5b6676;
+  --color-line: #071b3b;
+  --font-serif: "Trebuchet MS", "Franklin Gothic Medium", sans-serif;
+  --font-sans: "Trebuchet MS", "Segoe UI", sans-serif;
+  --radius-card: 0rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+  body {
+    overflow-x: clip;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-navy);
+    font-family: var(--font-serif);
+    font-weight: 900;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+  }
+  :focus-visible {
+    outline: 3px solid #c69a36;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #c69a36;
+    color: #071b3b;
+  }
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button{
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .container-x {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .container-x {
+      padding-inline: 2rem;
+    }
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 800;
+    color: var(--color-gold-dark);
+  }
+  .hatch {
+    background-color: #102b55;
+    background-image:
+      linear-gradient(rgba(198, 154, 54, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(198, 154, 54, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .brutal-border {
+    border: 2px solid var(--color-line);
+  }
+  .brutal-shadow {
+    box-shadow: 6px 6px 0 #071b3b;
+  }
+  .brutal-shadow-sm {
+    box-shadow: 3px 3px 0 #071b3b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* FullCalendar theming */
+.fc {
+  --fc-border-color: var(--color-line);
+  --fc-button-bg-color: #071b3b;
+  --fc-button-border-color: #071b3b;
+  --fc-button-hover-bg-color: #102b55;
+  --fc-button-hover-border-color: #071b3b;
+  --fc-button-active-bg-color: #c69a36;
+  --fc-button-active-border-color: #071b3b;
+  --fc-today-bg-color: rgba(198, 154, 54, 0.18);
+  --fc-event-border-color: #071b3b;
+  font-size: 0.875rem;
+}
+.fc .fc-toolbar-title {
+  color: #071b3b;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.fc .fc-button {
+  border-radius: 0;
+  text-transform: capitalize;
+  box-shadow: none !important;
+}
+.fc .fc-daygrid-event,
+.fc .fc-timegrid-event {
+  cursor: pointer;
+  border: 1px solid #071b3b;
+  border-radius: 0;
+}
