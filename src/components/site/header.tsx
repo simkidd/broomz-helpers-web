@@ -205,7 +205,7 @@ export function SiteHeader({
                 aria-expanded={mobileServices}
                 aria-controls="mobile-services"
                 onClick={() => setMobileServices((value) => !value)}
-                className="container-x flex min-h-20 w-full items-center justify-between text-left"
+                className="container-x flex min-h-20 w-full items-center justify-between text-left bg-navy text-white"
               >
                 <span className="flex items-center gap-4 text-xl font-black">
                 
