@@ -180,11 +180,11 @@ export function SiteHeader({
           className="fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto overscroll-contain bg-navy text-white lg:hidden"
         >
           <nav aria-label="Mobile" className="flex min-h-full flex-col">
-            <div className="container-x grid grid-cols-2 border-b-2 border-line">
+            <div className="container-x grid grid-cols-1 border-b-2 border-line">
               <Link
                 href="/"
                 aria-current={pathname === "/" ? "page" : undefined}
-                className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 pr-4 text-xl font-black"
+                className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 text-xl font-black"
               >
                 <span>01&nbsp; Home</span>
                 <ArrowRight className="size-5" />
@@ -192,7 +192,7 @@ export function SiteHeader({
               <Link
                 href="/about"
                 aria-current={pathname === "/about" ? "page" : undefined}
-                className="flex min-h-20 items-center justify-between py-4 pl-4 text-xl font-black"
+                className="flex min-h-20 items-center justify-between py-4 text-xl font-black"
               >
                 <span>02&nbsp; About</span>
                 <ArrowRight className="size-5" />
@@ -208,7 +208,7 @@ export function SiteHeader({
                 className="container-x flex min-h-20 w-full items-center justify-between text-left"
               >
                 <span className="flex items-center gap-4 text-xl font-black">
-                  <LayoutGrid className="size-6" />
+                
                   03&nbsp; Services
                 </span>
                 <ChevronDown
@@ -245,11 +245,11 @@ export function SiteHeader({
               )}
             </div>
 
-            <div className="container-x grid grid-cols-2 border-b-2 border-line">
+            <div className="container-x grid grid-cols-1 border-b-2 border-line">
               <Link
                 href="/products"
                 aria-current={pathname === "/products" ? "page" : undefined}
-                className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 pr-4 text-xl font-black"
+                className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 text-xl font-black"
               >
                 <span>04&nbsp; Products</span>
                 <ArrowRight className="size-5" />
@@ -257,7 +257,7 @@ export function SiteHeader({
               <Link
                 href="/contact"
                 aria-current={pathname === "/contact" ? "page" : undefined}
-                className="flex min-h-20 items-center justify-between py-4 pl-4 text-xl font-black"
+                className="flex min-h-20 items-center justify-between py-4 text-xl font-black"
               >
                 <span>05&nbsp; Contact</span>
                 <ArrowRight className="size-5" />
