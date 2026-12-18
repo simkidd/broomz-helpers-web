@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { API_URL } from '@/lib/env';
+import { unwrapApiResponse } from '@/lib/api/response';
+import type { ApiResponse } from '@/lib/api/types';
 
 /** The refresh token lives ONLY in this httpOnly cookie — browser JavaScript can never read it. */
 export const REFRESH_COOKIE = 'bh_rt';
@@ -35,12 +37,14 @@ export async function proxyTokenCall(path: string, body: unknown, clientHeaders:
   } catch {
     return NextResponse.json({ statusCode: 503, error: 'Service Unavailable', message: 'The booking service is unreachable right now. Please try again shortly.' }, { status: 503 });
   }
-  const json = await res.json().catch(() => ({ message: 'Unexpected response from the server' }));
+  const json: unknown = await res.json().catch(() => ({ message: 'Unexpected response from the server' }));
   if (!res.ok) {
     if (path.endsWith('/refresh')) await clearRefreshCookie();
     return NextResponse.json(json, { status: res.status });
   }
-  const { refreshToken, ...safe } = json as TokenResponse;
+  const { refreshToken, ...safe } = unwrapApiResponse(
+    json as ApiResponse<TokenResponse> | TokenResponse,
+  );
   await setRefreshCookie(refreshToken);
   return NextResponse.json(safe);
 }

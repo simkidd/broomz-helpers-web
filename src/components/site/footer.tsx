@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FaInstagram, FaTiktok } from "react-icons/fa6";
 import { Wordmark, type NavCategory } from "./header";
 import { igUrl, ttUrl } from "./contact";
 import { BRAND } from "@/lib/env";
@@ -82,9 +83,11 @@ export function SiteFooter({
                 href={igUrl(contact.instagram)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-gold"
+                aria-label={`Instagram ${contact.instagram}`}
+                className="inline-flex items-center gap-2 hover:text-gold"
               >
-                Instagram {contact.instagram}
+                <FaInstagram className="size-4" aria-hidden />
+                {contact.instagram}
               </a>
             </li>
             <li>
@@ -92,9 +95,11 @@ export function SiteFooter({
                 href={ttUrl(contact.tiktok)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-gold"
+                aria-label={`TikTok ${contact.tiktok}`}
+                className="inline-flex items-center gap-2 hover:text-gold"
               >
-                TikTok {contact.tiktok}
+                <FaTiktok className="size-4" aria-hidden />
+                {contact.tiktok}
               </a>
             </li>
           </ul>

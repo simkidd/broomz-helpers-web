@@ -62,7 +62,7 @@ export default function BookingsPage() {
           placeholder="Reference, name, phone…"
         />
       </AdminTitle>
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 flex items-center flex-col md:flex-row gap-3">
         <Select
           aria-label="Filter by status"
           value={status}

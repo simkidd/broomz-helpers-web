@@ -7,12 +7,10 @@ import axios, {
 import Cookies from "js-cookie";
 import { API_URL } from "@/lib/env";
 import type { AuthUser } from "./types";
+import { unwrapApiResponse } from "./response";
 import { useAuthStore } from "@/stores/auth.store";
 import { COOKIE_KEYS } from "@/constants/cookies.constants";
-import {
-  clearAuthCookies,
-  setAuthCookies,
-} from "@/lib/cookies";
+import { clearAuthCookies, setAuthCookies } from "@/lib/cookies";
 
 export class ApiError extends Error {
   constructor(
@@ -55,11 +53,7 @@ function processQueue(error: unknown, token: string | null = null) {
 }
 
 export function unwrapPayload<T>(payload: T | { data: T }): T {
-  if (
-    payload &&
-    typeof payload === "object" &&
-    "data" in payload
-  ) {
+  if (payload && typeof payload === "object" && "data" in payload) {
     return (payload as { data: T }).data;
   }
   return payload as T;
@@ -96,12 +90,23 @@ export function normalizeAxiosError(
     }
 
     const responseData = error.response.data as
-      | { data?: unknown; message?: string | string[]; details?: { fields?: Record<string, string> }; requestId?: string }
+      | {
+          data?: unknown;
+          message?: string | string[];
+          details?: { fields?: Record<string, string> };
+          requestId?: string;
+        }
       | undefined;
-    const data = (responseData?.data && typeof responseData.data === "object"
-      ? responseData.data
-      : responseData) as
-      | { message?: string | string[]; details?: { fields?: Record<string, string> }; requestId?: string }
+    const data = (
+      responseData?.data && typeof responseData.data === "object"
+        ? responseData.data
+        : responseData
+    ) as
+      | {
+          message?: string | string[];
+          details?: { fields?: Record<string, string> };
+          requestId?: string;
+        }
       | undefined;
 
     const message = Array.isArray(data?.message)
@@ -157,7 +162,10 @@ export async function refreshSession(): Promise<TokenPayload | null> {
       } catch (error) {
         processQueue(error);
         applyAnonymous();
-        if (typeof window !== "undefined" && !isAuthPage(window.location.pathname)) {
+        if (
+          typeof window !== "undefined" &&
+          !isAuthPage(window.location.pathname)
+        ) {
           window.location.href = "/account/login";
         }
         return null;
@@ -192,7 +200,10 @@ apiClient.interceptors.request.use(
 );
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    response.data = unwrapApiResponse(response.data);
+    return response;
+  },
   async (error: AxiosError) => {
     const config = error.config as
       | (AxiosRequestConfig & { _retry?: boolean })
