@@ -16,6 +16,7 @@ import {
   X,
   ClipboardList,
   UserCog,
+  Layers,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,6 +55,12 @@ const NAV: {
     href: "/admin/services",
     label: "Services",
     icon: Wrench,
+    roles: MANAGEMENT_ROLES,
+  },
+  {
+    href: "/admin/categories",
+    label: "Categories",
+    icon: Layers,
     roles: MANAGEMENT_ROLES,
   },
   {

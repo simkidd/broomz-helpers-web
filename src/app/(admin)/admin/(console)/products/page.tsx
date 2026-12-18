@@ -8,7 +8,7 @@ import { AdminTitle } from '@/components/admin/shell';
 import { ImageField } from '@/components/admin/image-field';
 import { SearchBox, TableWrap, Td, Th } from '@/components/admin/search-box';
 import { useAdminList } from '@/components/admin/use-list';
-import { Button, Dialog, EmptyState, ErrorState, Field, Input, Pagination, Photo, Skeleton, Textarea } from '@/components/ui';
+import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Input, Pagination, Photo, Skeleton, Textarea } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { productsApi } from '@/lib/api/modules/products.api';
 import { useUser } from '@/hooks/use-user';
@@ -20,6 +20,16 @@ export default function ProductsPage() {
   const canEdit = !!user && ADMIN_ROLES.includes(user.role);
   const list = useAdminList<Product>('admin-products', '/admin/products');
   const [editing, setEditing] = useState<{ p: Product | null } | null>(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const remove = useMutation({
+    mutationFn: (id: string) => productsApi.adminRemove(id),
+    onSuccess: () => {
+      toast.success('Product deleted');
+      setDeleting(null);
+      void list.refetch();
+    },
+    onError: (e: ApiError) => toast.error(e.message),
+  });
   return (
     <>
       <AdminTitle title="Products"><SearchBox value={list.search} onChange={list.setSearch} />{canEdit && <Button variant="gold" onClick={() => setEditing({ p: null })}>New product</Button>}</AdminTitle>
@@ -32,7 +42,7 @@ export default function ProductsPage() {
                 <Td><div className="flex items-center gap-3"><Photo src={p.images[0]?.url} alt="" className="size-10 shrink-0" /><span className="font-medium text-navy">{p.name}</span></div></Td>
                 <Td>{p.priceKobo !== null ? `${formatKobo(p.priceKobo)}${p.unit ? ` / ${p.unit}` : ''}` : 'On request'}</Td>
                 <Td>{p.inStock ? 'In stock' : <span className="text-red-700">Out</span>}</Td><Td>{p.isActive ? 'Active' : 'Inactive'}</Td>
-                <Td className="text-right"><Button size="sm" variant="outline" onClick={() => setEditing({ p })}>{canEdit ? 'Edit' : 'View'}</Button></Td>
+                <Td className="text-right"><div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditing({ p })}>{canEdit ? 'Edit' : 'View'}</Button>{canEdit && <Button size="sm" variant="danger" aria-label={`Delete ${p.name}`} onClick={() => setDeleting(p)}><Trash2 className="size-4" aria-hidden /></Button>}</div></Td>
               </tr>))}</tbody>
           </TableWrap>
           <div className="mt-4"><Pagination meta={list.data!.meta} onPage={list.setPage} /></div>
@@ -41,6 +51,14 @@ export default function ProductsPage() {
       <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing?.p ? 'Edit product' : 'New product'} wide>
         {editing && <ProductForm key={editing.p?.id ?? 'new'} product={editing.p} readOnly={!canEdit} onDone={() => { setEditing(null); void list.refetch(); }} />}
       </Dialog>
+      <ConfirmDialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleting && remove.mutate(deleting.id)}
+        title="Delete product?"
+        message={`${deleting?.name ?? 'This product'} will be removed permanently if it has no booking or product-order history. If it has been used, the API will prevent deletion; deactivate it instead.`}
+        loading={remove.isPending}
+      />
     </>
   );
 }
@@ -50,6 +68,7 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
   const [f, setF] = useState({ name: product?.name ?? '', description: product?.description ?? '', unit: product?.unit ?? '', price: koboToNairaInput(product?.priceKobo), minQty: String(product?.minOrderQuantity ?? 1), inStock: product?.inStock ?? true, isActive: product?.isActive ?? true });
   const [images, setImages] = useState(product?.images ?? []);
   const [newImg, setNewImg] = useState('');
+  const [imageToRemove, setImageToRemove] = useState<{ id: string; url: string } | null>(null);
   const [err, setErr] = useState<Record<string, string>>({});
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const saved = useMutation({
@@ -62,7 +81,7 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
   });
   const delImg = useMutation({
     mutationFn: (id: string) => productsApi.adminRemoveImage(product!.id, id),
-    onSuccess: (_, id) => setImages((x) => x.filter((i) => i.id !== id)), onError: (e: ApiError) => toast.error(e.message),
+    onSuccess: (_, id) => { setImages((x) => x.filter((i) => i.id !== id)); setImageToRemove(null); }, onError: (e: ApiError) => toast.error(e.message),
   });
   const submit = () => {
     const e: Record<string, string> = {};
@@ -87,11 +106,20 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
       </div>
       {product ? (
         <div className="border-t border-line pt-4"><h3 className="mb-3 text-lg">Images</h3>
-          <ul className="mb-3 flex flex-wrap gap-3">{images.map((i) => <li key={i.id} className="relative"><Photo src={i.url} alt={i.altText ?? ''} className="size-20" /><button type="button" aria-label="Remove image" onClick={() => delImg.mutate(i.id)} className="absolute -right-2 -top-2 rounded-full bg-red-700 p-1 text-white"><Trash2 className="size-3" /></button></li>)}</ul>
+          <ul className="mb-3 flex flex-wrap gap-3">{images.map((i) => <li key={i.id} className="relative"><Photo src={i.url} alt={i.altText ?? ''} className="size-20" />{!readOnly && <button type="button" aria-label="Remove image" onClick={() => setImageToRemove({ id: i.id, url: i.url })} className="absolute -right-2 -top-2 rounded-full bg-red-700 p-1 text-white"><Trash2 className="size-3" /></button>}</li>)}</ul>
           {!readOnly && <div className="space-y-2"><ImageField value={newImg} onChange={setNewImg} folder="products" label="Add an image" /><Button type="button" size="sm" variant="outline" disabled={!newImg} loading={addImg.isPending} onClick={() => addImg.mutate(newImg)}>Attach image</Button></div>}
         </div>
       ) : <p className="text-sm text-muted">Save the product first, then add images.</p>}
       {!readOnly && <div className="flex justify-end gap-3 border-t border-line pt-4"><Button type="button" variant="ghost" onClick={onDone}>Cancel</Button><Button type="button" variant="gold" loading={saved.isPending} onClick={submit}>Save product</Button></div>}
+      <ConfirmDialog
+        open={!!imageToRemove}
+        onClose={() => setImageToRemove(null)}
+        onConfirm={() => imageToRemove && delImg.mutate(imageToRemove.id)}
+        title="Remove product image?"
+        message="This image will be detached from the product."
+        loading={delImg.isPending}
+        confirmLabel="Remove image"
+      />
     </fieldset>
   );
 }

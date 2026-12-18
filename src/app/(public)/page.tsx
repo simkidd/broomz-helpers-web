@@ -8,13 +8,16 @@ import { serverGet, serverGetOrNull } from "@/lib/api/server";
 import type { Paginated, PublicSettings, Service } from "@/lib/api/types";
 import { BRAND } from "@/lib/env";
 import { telHref } from "@/lib/format";
+import { isLegacyProductOrderService } from "@/lib/service-catalog";
 
 export default async function HomePage() {
   const [svcRes, settings] = await Promise.all([
     serverGet<Paginated<Service>>("/services?limit=50").catch(() => null),
     serverGetOrNull<PublicSettings>("/settings/public"),
   ]);
-  const services = svcRes?.data ?? [];
+  const services = (svcRes?.data ?? []).filter(
+    (service) => !isLegacyProductOrderService(service),
+  );
   const contact = contactFrom(settings);
 
   return (

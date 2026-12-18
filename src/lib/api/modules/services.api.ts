@@ -11,4 +11,5 @@ export const servicesApi = {
   adminCreate: (body: object) => api.post<Service>("/admin/services", body),
   adminUpdate: (id: string, body: object) =>
     api.patch<Service>(`/admin/services/${id}`, body),
+  adminRemove: (id: string) => api.delete(`/admin/services/${id}`),
 };

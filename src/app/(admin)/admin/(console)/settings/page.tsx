@@ -6,11 +6,11 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { AdminTitle } from '@/components/admin/shell';
 import { HoursEditor } from '@/components/admin/hours-editor';
-import { Button, ErrorState, Field, Input, Select, Skeleton } from '@/components/ui';
+import { Button, ConfirmDialog, ErrorState, Field, Input, Select, Skeleton } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { adminApi } from '@/lib/api/modules/admin.api';
 import { useUser } from '@/hooks/use-user';
-import { ADMIN_ROLES } from '@/lib/api/types';
+import { ADMIN_ROLES, MANAGEMENT_ROLES } from '@/lib/api/types';
 import { fmtDate } from '@/lib/format';
 import { phoneSchema } from '@/lib/schemas';
 
@@ -82,30 +82,42 @@ export default function SettingsPage() {
         </section>
       </fieldset>
       <section className="mt-8 border border-line bg-white p-6"><h2 className="mb-1 text-xl">Business opening hours</h2><p className="mb-4 text-sm text-muted">Customers can only book inside these hours. Individual services can override them via the API.</p><HoursEditor getPath="/admin/availability/business" putPath="/admin/availability/business" canEdit={canEdit} /></section>
-      <BlockedDates />
+      <BlockedDates canEdit={!!user && MANAGEMENT_ROLES.includes(user.role)} />
     </>
   );
 }
 
-function BlockedDates() {
+function BlockedDates({ canEdit }: { canEdit: boolean }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['blocked'], queryFn: () => adminApi.blockedDates({ scope: 'BUSINESS', from: new Date().toISOString().slice(0, 10) }) as Promise<Blocked[]> });
   const [date, setDate] = useState(''); const [reason, setReason] = useState(''); const [holiday, setHoliday] = useState(true);
+  const [unblocking, setUnblocking] = useState<Blocked | null>(null);
   const add = useMutation({ mutationFn: () => adminApi.blockDate({ scope: 'BUSINESS', date, reason: reason || undefined, isHoliday: holiday }), onSuccess: () => { setDate(''); setReason(''); void qc.invalidateQueries({ queryKey: ['blocked'] }); toast.success('Date blocked'); }, onError: (e: ApiError) => toast.error(e.message) });
-  const del = useMutation({ mutationFn: (id: string) => adminApi.unblockDate(id), onSuccess: () => void qc.invalidateQueries({ queryKey: ['blocked'] }), onError: (e: ApiError) => toast.error(e.message) });
+  const del = useMutation({ mutationFn: (id: string) => adminApi.unblockDate(id), onSuccess: () => { setUnblocking(null); void qc.invalidateQueries({ queryKey: ['blocked'] }); toast.success('Blocked date removed'); }, onError: (e: ApiError) => toast.error(e.message) });
   return (
+    <>
     <section className="mt-8 border border-line bg-white p-6">
       <h2 className="mb-1 text-xl">Holidays & blocked dates</h2><p className="mb-4 text-sm text-muted">Blocked days show no time slots to customers.</p>
-      <div className="flex flex-wrap items-end gap-3">
+      {canEdit && <div className="flex flex-wrap items-end gap-3">
         <Field label="Date">{(p) => <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} {...p} />}</Field>
         <Field label="Reason">{(p) => <Input value={reason} onChange={(e) => setReason(e.target.value)} {...p} />}</Field>
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={holiday} onChange={(e) => setHoliday(e.target.checked)} className="accent-[#071B3B]" />Public holiday</label>
         <Button variant="outline" disabled={!date} loading={add.isPending} onClick={() => add.mutate()}>Block date</Button>
-      </div>
+      </div>}
       <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
-        {q.data?.map((b) => <li key={b.id} className="flex items-center justify-between py-2"><span>{fmtDate(b.date)} — {b.reason ?? (b.isHoliday ? 'Public holiday' : 'Closed')}</span><button aria-label="Remove" onClick={() => del.mutate(b.id)} className="p-1 text-red-700"><Trash2 className="size-4" /></button></li>)}
+        {q.data?.map((b) => <li key={b.id} className="flex items-center justify-between py-2"><span>{fmtDate(b.date)} — {b.reason ?? (b.isHoliday ? 'Public holiday' : 'Closed')}</span>{canEdit && <button aria-label={`Remove ${fmtDate(b.date)} block`} onClick={() => setUnblocking(b)} className="p-1 text-red-700"><Trash2 className="size-4" /></button>}</li>)}
         {q.data?.length === 0 && <li className="py-2 text-muted">No upcoming blocked dates.</li>}
       </ul>
     </section>
+    <ConfirmDialog
+      open={!!unblocking}
+      onClose={() => setUnblocking(null)}
+      onConfirm={() => unblocking && del.mutate(unblocking.id)}
+      title="Remove blocked date?"
+      message={`${unblocking ? fmtDate(unblocking.date) : "This date"} will become available for booking if service hours and capacity allow it.`}
+      confirmLabel="Remove block"
+      loading={del.isPending}
+    />
+    </>
   );
 }

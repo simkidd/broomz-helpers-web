@@ -5,6 +5,7 @@ import { ErrorState, Photo } from "@/components/ui";
 import { ServiceIcon } from "@/components/site/service-icon";
 import { serverGet } from "@/lib/api/server";
 import type { Paginated, Service } from "@/lib/api/types";
+import { isLegacyProductOrderService } from "@/lib/service-catalog";
 
 export const metadata: Metadata = {
   title: "Our Services",
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 export default async function ServicesPage() {
   let services: Service[] | null = null;
   try {
-    services = (await serverGet<Paginated<Service>>("/services?limit=50")).data;
+    services = (await serverGet<Paginated<Service>>("/services?limit=50"))
+      .data.filter((service) => !isLegacyProductOrderService(service));
   } catch {
     /* handled below */
   }

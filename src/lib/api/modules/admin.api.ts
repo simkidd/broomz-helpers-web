@@ -1,4 +1,5 @@
 import { api } from "../client";
+import type { Category } from "../types";
 
 export const adminApi = {
   dashboard: (params?: { days?: number }) =>
@@ -10,7 +11,13 @@ export const adminApi = {
     api.patch(`/admin/customers/${id}`, body),
   payments: (params?: Record<string, string | number | boolean | undefined>) =>
     api.get("/admin/payments", params),
-  categories: () => api.get("/admin/service-categories"),
+  categories: () => api.get<Category[]>("/admin/service-categories"),
+  categoryCreate: (body: object) =>
+    api.post<Category>("/admin/service-categories", body),
+  categoryUpdate: (id: string, body: object) =>
+    api.patch<Category>(`/admin/service-categories/${id}`, body),
+  categoryRemove: (id: string) =>
+    api.delete(`/admin/service-categories/${id}`),
   staffList: (params?: { page?: number; limit?: number; search?: string }) =>
     api.get("/admin/staff", params),
   staffCreate: (body: object) => api.post("/admin/staff", body),

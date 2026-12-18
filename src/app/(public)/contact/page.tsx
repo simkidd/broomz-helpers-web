@@ -27,22 +27,22 @@ export default async function ContactPage({
   const c = contactFrom(settings);
   return (
     <div className="container-x grid gap-0 py-10 lg:grid-cols-12 lg:py-14">
-      <div className="border-2 border-line bg-navy p-6 text-white lg:col-span-5 lg:border-r-0 lg:p-10">
+      <div className="border-2 border-line bg-navy p-6 text-white sm:p-8 lg:col-span-5 lg:border-r-0 lg:p-10">
         <p className="text-sm font-black">Contact desk</p>
-        <h1 className="mt-4 max-w-[8ch] text-5xl leading-[0.9] !text-white sm:text-6xl">
+        <h1 className="mt-4 max-w-[12ch] text-5xl leading-[0.9] !text-white sm:text-6xl">
           Let’s talk about what you need.
         </h1>
         <div className="mt-10 space-y-8">
           <div>
-            <h2 className="text-lg">Call us</h2>
+            <h2 className="text-lg text-white">Call us</h2>
             <ul className="mt-3 space-y-2">
               {c.phones.map((p) => (
                 <li key={p}>
                   <a
                     href={telHref(p)}
-                    className="inline-flex items-center gap-2 font-serif text-2xl font-semibold text-navy hover:text-gold-dark"
+                    className="inline-flex items-center gap-2 font-serif text-2xl font-semibold text-white/90 hover:text-gold"
                   >
-                    <Phone className="size-5 text-gold-dark" aria-hidden />
+                    <Phone className="size-5 text-gold" aria-hidden />
                     {p}
                   </a>
                 </li>
@@ -50,17 +50,17 @@ export default async function ContactPage({
             </ul>
           </div>
           <div>
-            <h2 className="text-lg">Follow us</h2>
-            <ul className="mt-3 space-y-2 text-navy">
+            <h2 className="text-lg text-white">Follow us</h2>
+            <ul className="mt-3 space-y-2 text-white/85">
               <li>
                 <a
                   href={igUrl(c.instagram)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Instagram ${c.instagram}`}
-                  className="inline-flex items-center gap-2 hover:text-gold-dark"
+                  className="inline-flex items-center gap-2 hover:text-gold"
                 >
-                  <FaInstagram className="size-4" aria-hidden />
+                  <FaInstagram className="size-4 text-gold" aria-hidden />
                   {c.instagram}
                 </a>
               </li>
@@ -70,9 +70,9 @@ export default async function ContactPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`TikTok ${c.tiktok}`}
-                  className="inline-flex items-center gap-2 hover:text-gold-dark"
+                  className="inline-flex items-center gap-2 hover:text-gold"
                 >
-                  <FaTiktok className="size-4" aria-hidden />
+                  <FaTiktok className="size-4 text-gold" aria-hidden />
                   {c.tiktok}
                 </a>
               </li>
@@ -81,10 +81,15 @@ export default async function ContactPage({
           {(c.email || c.address) && (
             <div>
               <h2 className="text-lg">Find us</h2>
-              <ul className="mt-3 space-y-1 text-navy">
+              <ul className="mt-3 space-y-1 text-white/85">
                 {c.email && (
                   <li>
-                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                    <a
+                      href={`mailto:${c.email}`}
+                      className="hover:text-gold"
+                    >
+                      {c.email}
+                    </a>
                   </li>
                 )}
                 {c.address && <li>{c.address}</li>}

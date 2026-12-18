@@ -12,6 +12,7 @@ import { AdminTitle } from "@/components/admin/shell";
 import { SearchBox, TableWrap, Td, Th } from "@/components/admin/search-box";
 import {
   Button,
+  ConfirmDialog,
   Dialog,
   EmptyState,
   ErrorState,
@@ -184,6 +185,7 @@ function OrderDetail({
   const [quote, setQuote] = useState(koboToNairaInput(order.quotedAmountKobo));
   const [notes, setNotes] = useState(order.adminNotes ?? "");
   const [formError, setFormError] = useState("");
+  const [confirmStatus, setConfirmStatus] = useState(false);
   const queryClient = useQueryClient();
   const update = useMutation({
     mutationFn: (input: {
@@ -218,6 +220,17 @@ function OrderDetail({
       return;
     }
     setFormError("");
+    if (
+      status !== order.status &&
+      (status === "CANCELLED" || status === "REJECTED")
+    ) {
+      setConfirmStatus(true);
+      return;
+    }
+    save(quotedAmountKobo);
+  };
+
+  const save = (quotedAmountKobo: number | null) => {
     update.mutate({
       status,
       quotedAmountKobo,
@@ -327,6 +340,19 @@ function OrderDetail({
           Save order
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirmStatus}
+        onClose={() => setConfirmStatus(false)}
+        onConfirm={() => {
+          setConfirmStatus(false);
+          const quotedAmountKobo = quote.trim() ? nairaToKobo(quote) : null;
+          save(quotedAmountKobo);
+        }}
+        title={`${titleCase(status)} this request?`}
+        message={`This will mark ${order.reference} as ${titleCase(status).toLowerCase()}.`}
+        confirmLabel={`Mark ${titleCase(status)}`}
+        loading={update.isPending}
+      />
     </div>
   );
 }

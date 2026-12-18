@@ -6,6 +6,7 @@ import { ServiceIcon } from "@/components/site/service-icon";
 import { ServerApiError, serverGet } from "@/lib/api/server";
 import type { Paginated, PricingModel, Service } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
+import { isLegacyProductOrderService } from "@/lib/service-catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,9 +27,10 @@ async function load(
 > {
   try {
     return {
-      service: await serverGet<Service>(
-        `/services/${encodeURIComponent(slug)}`,
-      ),
+      service: await serverGet<Service>(`/services/${encodeURIComponent(slug)}`)
+        .then((service) =>
+          isLegacyProductOrderService(service) ? undefined : service,
+        ),
     };
   } catch (e) {
     if (!(e instanceof ServerApiError) || e.status !== 404) return "error";
@@ -38,8 +40,11 @@ async function load(
     const list = await serverGet<Paginated<Service>>(
       `/services?category=${encodeURIComponent(slug)}&limit=50`,
     );
-    return list.data.length
-      ? { services: list.data, category: list.data[0].category.name }
+    const services = list.data.filter(
+      (service) => !isLegacyProductOrderService(service),
+    );
+    return services.length
+      ? { services, category: services[0].category.name }
       : {};
   } catch {
     return "error";

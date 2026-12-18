@@ -11,6 +11,7 @@ export const productsApi = {
   adminCreate: (body: object) => api.post<Product>("/admin/products", body),
   adminUpdate: (id: string, body: object) =>
     api.patch<Product>(`/admin/products/${id}`, body),
+  adminRemove: (id: string) => api.delete(`/admin/products/${id}`),
   adminAddImage: (id: string, url: string) =>
     api.post<Product["images"][number]>(`/admin/products/${id}/images`, {
       url,

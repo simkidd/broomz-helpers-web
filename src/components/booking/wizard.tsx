@@ -19,6 +19,7 @@ import { useUser } from '@/hooks/use-user';
 import type { Service } from '@/lib/api/types';
 import { cn, fmtDate, formatKobo, fmtTime } from '@/lib/format';
 import { contactStepSchema, type ContactStepInput } from '@/lib/schemas';
+import { isLegacyProductOrderService } from '@/lib/service-catalog';
 
 interface State {
   service: Service | null;
@@ -39,13 +40,16 @@ export function BookingWizard() {
   const patch = (p: Partial<State>) => setState((s) => ({ ...s, ...p }));
 
   const services = useQuery({ queryKey: ['services'], queryFn: () => servicesApi.list({ limit: 50 }) });
+  const bookableServices = services.data?.data.filter(
+    (service) => !isLegacyProductOrderService(service),
+  );
 
   // Preselect from ?service=slug
   const preselect = params.get('service');
   const [preselected, setPreselected] = useState(false);
   if (preselect && services.data && !state.service && !preselected) {
     setPreselected(true);
-    const s = services.data.data.find((x) => x.slug === preselect);
+    const s = bookableServices?.find((x) => x.slug === preselect);
     if (s) { patch({ service: s }); setStep(2); }
   }
 
@@ -103,7 +107,7 @@ export function BookingWizard() {
             : services.isError ? <div className="mt-6"><ErrorState title="Couldn’t load services" message="We can’t take bookings until this loads. Please try again or call us." onRetry={() => services.refetch()} /></div>
             : (
               <div role="radiogroup" aria-labelledby="s1" className="mt-6 grid gap-3 sm:grid-cols-2">
-                {services.data!.data.map((s) => (
+                {bookableServices!.map((s) => (
                   <button key={s.id} type="button" role="radio" aria-checked={svc?.id === s.id}
                     onClick={() => { patch({ service: s, details: null, slot: null }); setStep(2); }}
                     className={cn('flex items-start gap-4 border p-5 text-left transition-colors hover:border-gold', svc?.id === s.id ? 'border-navy bg-white ring-1 ring-navy' : 'border-line bg-white')}>

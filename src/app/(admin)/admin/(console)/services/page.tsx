@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AdminTitle } from '@/components/admin/shell';
@@ -8,7 +9,7 @@ import { FieldBuilder } from '@/components/admin/field-builder';
 import { ImageField } from '@/components/admin/image-field';
 import { SearchBox, TableWrap, Td, Th } from '@/components/admin/search-box';
 import { useAdminList } from '@/components/admin/use-list';
-import { Button, Dialog, EmptyState, ErrorState, Field, Input, Pagination, Select, Skeleton, Textarea } from '@/components/ui';
+import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Input, Pagination, Select, Skeleton, Textarea } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { adminApi } from '@/lib/api/modules/admin.api';
 import { servicesApi } from '@/lib/api/modules/services.api';
@@ -31,6 +32,16 @@ export default function ServicesPage() {
   const list = useAdminList<Service>('admin-services', '/admin/services', {});
   const cats = useQuery({ queryKey: ['categories-admin'], queryFn: () => adminApi.categories() as Promise<Category[]> });
   const [editing, setEditing] = useState<{ svc: Service | null } | null>(null);
+  const [deleting, setDeleting] = useState<Service | null>(null);
+  const remove = useMutation({
+    mutationFn: (id: string) => servicesApi.adminRemove(id),
+    onSuccess: () => {
+      toast.success('Service deleted');
+      setDeleting(null);
+      void list.refetch();
+    },
+    onError: (e: ApiError) => toast.error(e.message),
+  });
 
   return (
     <>
@@ -44,7 +55,7 @@ export default function ServicesPage() {
                 <Td><span className="font-medium text-navy">{s.name}</span><span className="block text-xs text-muted">/{s.slug}</span></Td><Td>{s.category.name}</Td>
                 <Td>{titleCase(s.pricingModel)}{s.basePriceKobo !== null && <span className="block text-xs text-muted">{formatKobo(s.basePriceKobo)}</span>}</Td>
                 <Td><span className={s.isActive ? 'text-emerald-700' : 'text-zinc-500'}>{s.isActive ? 'Active' : 'Inactive'}</span></Td>
-                <Td className="text-right"><Button size="sm" variant="outline" onClick={() => setEditing({ svc: s })}>{canEdit ? 'Edit' : 'View'}</Button></Td>
+                <Td className="text-right"><div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditing({ svc: s })}>{canEdit ? 'Edit' : 'View'}</Button>{canEdit && <Button size="sm" variant="danger" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}><Trash2 className="size-4" aria-hidden /></Button>}</div></Td>
               </tr>))}</tbody>
           </TableWrap>
           <div className="mt-4"><Pagination meta={list.data!.meta} onPage={list.setPage} /></div>
@@ -53,6 +64,14 @@ export default function ServicesPage() {
       <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing?.svc ? `Edit ${editing.svc.name}` : 'New service'} wide>
         {editing && <ServiceForm key={editing.svc?.id ?? 'new'} svc={editing.svc} categories={cats.data ?? []} readOnly={!canEdit} onDone={() => { setEditing(null); void list.refetch(); }} />}
       </Dialog>
+      <ConfirmDialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleting && remove.mutate(deleting.id)}
+        title="Delete service?"
+        message={`${deleting?.name ?? 'This service'} will be permanently removed if it has no booking history. Services with bookings cannot be deleted; deactivate those instead.`}
+        loading={remove.isPending}
+      />
     </>
   );
 }
