@@ -147,6 +147,44 @@ export interface Product {
   images: { id: string; url: string; altText: string | null }[];
 }
 
+export type ProductOrderStatus =
+  | "PENDING"
+  | "UNDER_REVIEW"
+  | "AWAITING_CUSTOMER"
+  | "CONFIRMED"
+  | "FULFILLED"
+  | "CANCELLED"
+  | "REJECTED";
+
+export interface ProductOrderItem {
+  description: string;
+  quantity: number;
+  unitPriceKobo: number | null;
+  totalKobo: number | null;
+}
+
+export interface ProductOrder {
+  id: string;
+  reference: string;
+  status: ProductOrderStatus;
+  contactName: string;
+  deliveryAddress: string | null;
+  deliveryCity: string | null;
+  deliveryState: string | null;
+  deliveryNotes: string | null;
+  customerNotes: string | null;
+  quotedAmountKobo: number | null;
+  items: ProductOrderItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminProductOrder extends ProductOrder {
+  contactEmail: string | null;
+  contactPhone: string;
+  adminNotes: string | null;
+}
+
 export interface Slot {
   start: string;
   end: string;

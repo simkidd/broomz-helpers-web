@@ -135,9 +135,7 @@ export default async function ServicePage({ params }: Props) {
                 variant="gold"
                 size="lg"
               >
-                {s.kind === "PRODUCT_ORDER"
-                  ? "Place an order request"
-                  : "Book this service"}
+                Book this service
               </Button>
               <Button
                 href={`/contact?category=${s.category.slug}`}
@@ -243,9 +241,7 @@ export default async function ServicePage({ params }: Props) {
               variant="gold"
               className="w-full"
             >
-              {s.kind === "PRODUCT_ORDER"
-                ? "Place an order request"
-                : "Book now"}
+              Book now
             </Button>
           </div>
         </aside>

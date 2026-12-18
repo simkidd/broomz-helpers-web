@@ -94,15 +94,15 @@ export default async function ProductPage({ params }: Props) {
         </dl>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button
-            href={`/booking?service=cleaning-product&product=${p.slug}`}
+            href={`/product-orders/new?product=${encodeURIComponent(p.slug)}`}
             variant="gold"
             size="lg"
             disabled={!p.inStock}
           >
-            Add to order request
+            Start product order request
           </Button>
           <Button
-            href="/contact?category=cleaning-product"
+            href="/contact"
             variant="outline"
             size="lg"
           >

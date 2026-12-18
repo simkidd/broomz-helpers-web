@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ShoppingBag,
   Settings,
   Users,
   Wrench,
@@ -59,6 +60,12 @@ const NAV: {
     href: "/admin/products",
     label: "Products",
     icon: Package,
+    roles: MANAGEMENT_ROLES,
+  },
+  {
+    href: "/admin/product-orders",
+    label: "Product orders",
+    icon: ShoppingBag,
     roles: MANAGEMENT_ROLES,
   },
   {

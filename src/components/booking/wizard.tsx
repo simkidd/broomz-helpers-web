@@ -2,18 +2,17 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Check, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Button, ErrorState, Field, Input, Skeleton, Spinner, Textarea } from '@/components/ui';
+import { Button, ErrorState, Field, Input, Skeleton, Textarea } from '@/components/ui';
 import { ServiceIcon } from '@/components/site/service-icon';
 import { DynamicFields } from './dynamic-fields';
 import { SlotPicker } from './slot-picker';
 import { ApiError } from '@/lib/api/client';
 import { bookingsApi } from '@/lib/api/modules/bookings.api';
-import { productsApi } from '@/lib/api/modules/products.api';
 import { servicesApi } from '@/lib/api/modules/services.api';
 import { buildDetailsSchema, cleanDetails, defaultDetails, LOCATION_OPTIONAL_KINDS } from '@/lib/booking-fields';
 import { useUser } from '@/hooks/use-user';
@@ -24,7 +23,6 @@ import { contactStepSchema, type ContactStepInput } from '@/lib/schemas';
 interface State {
   service: Service | null;
   details: Record<string, unknown> | null;
-  items: Record<string, number>; // productId → qty
   slot: { date: string; start: string } | null;
   contact: ContactStepInput | null;
 }
@@ -37,7 +35,7 @@ export function BookingWizard() {
   const qc = useQueryClient();
   const { user } = useUser();
   const [step, setStep] = useState(1);
-  const [state, setState] = useState<State>({ service: null, details: null, items: {}, slot: null, contact: null });
+  const [state, setState] = useState<State>({ service: null, details: null, slot: null, contact: null });
   const patch = (p: Partial<State>) => setState((s) => ({ ...s, ...p }));
 
   const services = useQuery({ queryKey: ['services'], queryFn: () => servicesApi.list({ limit: 50 }) });
@@ -53,7 +51,6 @@ export function BookingWizard() {
 
   const svc = state.service;
   const needsSlot = !!svc?.requiresScheduling;
-  const isOrder = svc?.kind === 'PRODUCT_ORDER';
   const visibleSteps = needsSlot ? [1, 2, 3, 4, 5] : [1, 2, 4, 5];
   const next = () => setStep((s) => visibleSteps[visibleSteps.indexOf(s) + 1] ?? s);
   const back = () => setStep((s) => visibleSteps[visibleSteps.indexOf(s) - 1] ?? s);
@@ -68,7 +65,6 @@ export function BookingWizard() {
         ...(c.addressLine ? { addressLine: c.addressLine } : {}), ...(c.city ? { city: c.city } : {}), ...(c.state ? { state: c.state } : {}),
         ...(c.locationNotes ? { locationNotes: c.locationNotes } : {}), ...(c.customerNotes ? { customerNotes: c.customerNotes } : {}),
         details: cleanDetails(state.details ?? {}),
-        ...(isOrder ? { items: Object.entries(state.items).filter(([, q]) => q > 0).map(([productId, quantity]) => ({ productId, quantity })) } : {}),
       });
     },
     onSuccess: (b) => {
@@ -109,7 +105,7 @@ export function BookingWizard() {
               <div role="radiogroup" aria-labelledby="s1" className="mt-6 grid gap-3 sm:grid-cols-2">
                 {services.data!.data.map((s) => (
                   <button key={s.id} type="button" role="radio" aria-checked={svc?.id === s.id}
-                    onClick={() => { patch({ service: s, details: null, slot: null, items: {} }); setStep(2); }}
+                    onClick={() => { patch({ service: s, details: null, slot: null }); setStep(2); }}
                     className={cn('flex items-start gap-4 border p-5 text-left transition-colors hover:border-gold', svc?.id === s.id ? 'border-navy bg-white ring-1 ring-navy' : 'border-line bg-white')}>
                     <ServiceIcon slug={s.slug} kind={s.kind} className="mt-0.5 size-6 shrink-0 text-gold-dark" />
                     <span><span className="block font-serif text-lg font-semibold text-navy">{s.name}</span><span className="mt-1 block text-sm text-muted">{s.summary ?? s.description.slice(0, 90)}</span></span>
@@ -120,7 +116,7 @@ export function BookingWizard() {
         </section>
       )}
 
-      {step === 2 && svc && <DetailsStep key={svc.id} service={svc} state={state} patch={patch} initialProduct={params.get('product')} onBack={back} onNext={next} />}
+      {step === 2 && svc && <DetailsStep key={svc.id} service={svc} state={state} patch={patch} onBack={back} onNext={next} />}
       {step === 3 && svc && (
         <section aria-labelledby="s3">
           <h2 id="s3" className="text-2xl">Choose a date and time</h2>
@@ -137,7 +133,6 @@ export function BookingWizard() {
             <R k="Service" v={svc.name} />
             {needsSlot && state.slot && <R k="When" v={`${fmtDate(state.slot.start)}, ${fmtTime(state.slot.start)}`} />}
             {Object.entries(cleanDetails(state.details ?? {})).map(([k, v]) => { const f = svc.bookingFields.find((x) => x.key === k); return <R key={k} k={f?.label ?? k} v={Array.isArray(v) ? v.join(', ') : String(v)} />; })}
-            {isOrder && <ReviewItems items={state.items} />}
             <R k="Name" v={state.contact.contactName} /><R k="Phone" v={state.contact.contactPhone} />
             {state.contact.contactEmail && <R k="Email" v={state.contact.contactEmail} />}
             {state.contact.addressLine && <R k="Location" v={[state.contact.addressLine, state.contact.city, state.contact.state].filter(Boolean).join(', ')} />}
@@ -166,56 +161,16 @@ function Nav({ onBack, onNext, disabled, hint, submit }: { onBack: () => void; o
 }
 
 // ───────────── Step 2 ─────────────
-function DetailsStep({ service, state, patch, initialProduct, onBack, onNext }: { service: Service; state: State; patch: (p: Partial<State>) => void; initialProduct: string | null; onBack: () => void; onNext: () => void }) {
-  const isOrder = service.kind === 'PRODUCT_ORDER';
+function DetailsStep({ service, state, patch, onBack, onNext }: { service: Service; state: State; patch: (p: Partial<State>) => void; onBack: () => void; onNext: () => void }) {
   const schema = useMemo(() => buildDetailsSchema(service.bookingFields), [service]);
   const { register, handleSubmit, formState: { errors } } = useForm<Record<string, unknown>>({ resolver: zodResolver(schema), defaultValues: state.details ?? defaultDetails(service.bookingFields) });
-  const products = useQuery({ queryKey: ['products-all'], enabled: isOrder, queryFn: () => productsApi.list({ limit: 100 }) });
-  const items = state.items;
-
-  useEffect(() => {
-    if (isOrder && initialProduct && products.data && Object.keys(items).length === 0) {
-      const p = products.data.data.find((x) => x.slug === initialProduct);
-      if (p && p.inStock) patch({ items: { [p.id]: p.minOrderQuantity } });
-    }
-  }, [isOrder, initialProduct, products.data]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const chosen = Object.values(items).some((q) => q > 0);
-  const [itemError, setItemError] = useState(false);
 
   return (
-    <form noValidate onSubmit={handleSubmit((v) => { if (isOrder && !chosen) { setItemError(true); return; } patch({ details: v }); onNext(); })} aria-labelledby="s2">
-      <h2 id="s2" className="text-2xl">{isOrder ? 'Choose your products' : `Tell us about your ${service.name.toLowerCase()} request`}</h2>
-      <p className="mb-6 mt-1 text-muted">{isOrder ? 'Add the products you would like to order.' : 'These details help us prepare and quote accurately.'}</p>
-
-      {isOrder && (
-        <div className="mb-8">
-          {products.isLoading ? <Spinner label="Loading products" /> : products.isError ? <ErrorState title="Couldn’t load products" onRetry={() => products.refetch()} />
-            : products.data!.data.length === 0 ? <p className="border border-dashed border-line p-6 text-muted">No products are listed right now. Please contact us.</p>
-            : (
-              <ul className="divide-y divide-line border-y border-line bg-white">
-                {products.data!.data.map((p) => {
-                  const q = items[p.id] ?? 0;
-                  const set = (n: number) => { setItemError(false); patch({ items: { ...items, [p.id]: Math.max(0, n) } }); };
-                  return (
-                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                      <div><p className="font-medium text-navy">{p.name}</p><p className="text-sm text-muted">{p.priceKobo !== null ? `${formatKobo(p.priceKobo)}${p.unit ? ` / ${p.unit}` : ''}` : 'Price on request'}{!p.inStock && ' · Out of stock'}</p></div>
-                      <div className="flex items-center gap-2" role="group" aria-label={`Quantity of ${p.name}`}>
-                        <button type="button" aria-label="Decrease" disabled={q === 0} onClick={() => set(q <= p.minOrderQuantity ? 0 : q - 1)} className="border border-line p-2 disabled:opacity-30"><Minus className="size-4" /></button>
-                        <span className="w-8 text-center tabular-nums" aria-live="polite">{q}</span>
-                        <button type="button" aria-label="Increase" disabled={!p.inStock} onClick={() => set(q === 0 ? p.minOrderQuantity : q + 1)} className="border border-line p-2 disabled:opacity-30"><Plus className="size-4" /></button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          {itemError && <p role="alert" className="mt-2 text-sm text-red-700">Add at least one product to continue.</p>}
-        </div>
-      )}
-
+    <form noValidate onSubmit={handleSubmit((v) => { patch({ details: v }); onNext(); })} aria-labelledby="s2">
+      <h2 id="s2" className="text-2xl">{`Tell us about your ${service.name.toLowerCase()} request`}</h2>
+      <p className="mb-6 mt-1 text-muted">These details help us prepare and quote accurately.</p>
       {service.bookingFields.length > 0 && <DynamicFields fields={service.bookingFields} register={register} errors={errors} />}
-      {service.bookingFields.length === 0 && !isOrder && <p className="text-muted">No extra details are needed for this service.</p>}
+      {service.bookingFields.length === 0 && <p className="text-muted">No extra details are needed for this service.</p>}
       <Nav onBack={onBack} submit />
     </form>
   );
@@ -251,10 +206,4 @@ function ContactStep({ service, state, patch, defaults, onBack, onNext }: { serv
       <Nav onBack={onBack} submit />
     </form>
   );
-}
-
-function ReviewItems({ items }: { items: Record<string, number> }) {
-  const products = useQuery({ queryKey: ['products-all'], queryFn: () => productsApi.list({ limit: 100 }) });
-  const rows = Object.entries(items).filter(([, q]) => q > 0);
-  return <>{rows.map(([id, q]) => { const p = products.data?.data.find((x) => x.id === id); return <R key={id} k={`${p?.name ?? 'Product'} × ${q}`} v={p?.priceKobo != null ? formatKobo(p.priceKobo * q) : 'Price on request'} />; })}</>;
 }

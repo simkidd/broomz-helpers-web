@@ -35,7 +35,7 @@ export default async function ProductsPage({
       <section className="border-b-2 border-line bg-gold">
         <div className="container-x grid gap-8 py-12 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-8">
-            <p className="text-sm font-black">Shop the essentials</p>
+            <p className="text-sm font-black">Product order requests</p>
             <h1 className="mt-4 text-6xl leading-[0.86] sm:text-7xl">
               Cleaning products.
             </h1>
@@ -47,6 +47,15 @@ export default async function ProductsPage({
         </div>
       </section>
       <div className="container-x py-10 lg:py-14">
+        <p className="mb-6 text-sm">
+          Already sent a product request?{" "}
+          <Link
+            href="/product-orders/track"
+            className="font-semibold text-gold-dark underline"
+          >
+            Track its status
+          </Link>
+        </p>
         <form
           role="search"
           className="flex max-w-xl gap-3 border-b-2 border-line pb-6"

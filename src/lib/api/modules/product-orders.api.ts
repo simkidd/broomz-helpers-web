@@ -1,0 +1,47 @@
+import { api } from "../client";
+import type {
+  AdminProductOrder,
+  Paginated,
+  ProductOrder,
+  ProductOrderStatus,
+} from "../types";
+
+export interface CreateProductOrderInput {
+  contactName: string;
+  contactEmail?: string;
+  contactPhone: string;
+  deliveryAddress: string;
+  deliveryCity?: string;
+  deliveryState?: string;
+  deliveryNotes?: string;
+  customerNotes?: string;
+  items: { productId: string; quantity: number }[];
+}
+
+export interface LookupProductOrderInput {
+  reference: string;
+  contact: string;
+}
+
+export interface UpdateProductOrderInput {
+  status?: ProductOrderStatus;
+  quotedAmountKobo?: number | null;
+  adminNotes?: string | null;
+}
+
+export const productOrdersApi = {
+  create: (body: CreateProductOrderInput) =>
+    api.post<ProductOrder>("/product-orders", body),
+  lookup: (body: LookupProductOrderInput) =>
+    api.post<ProductOrder>("/product-orders/lookup", body),
+  adminList: (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: ProductOrderStatus;
+  }) => api.get<Paginated<AdminProductOrder>>("/admin/product-orders", params),
+  adminGet: (id: string) =>
+    api.get<AdminProductOrder>(`/admin/product-orders/${id}`),
+  adminUpdate: (id: string, body: UpdateProductOrderInput) =>
+    api.patch<AdminProductOrder>(`/admin/product-orders/${id}`, body),
+};

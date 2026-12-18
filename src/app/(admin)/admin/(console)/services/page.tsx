@@ -16,7 +16,7 @@ import { useUser } from '@/hooks/use-user';
 import { ADMIN_ROLES, type BookingField, type Category, type DepositType, type PricingModel, type Service } from '@/lib/api/types';
 import { formatKobo, koboToNairaInput, nairaToKobo, titleCase } from '@/lib/format';
 
-const KINDS = ['GENERAL', 'JANITORIAL', 'WASTE_MANAGEMENT', 'FUMIGATION', 'PRODUCT_ORDER', 'DESIGN', 'MOVING', 'ERRAND', 'LOGISTICS'];
+const KINDS = ['GENERAL', 'JANITORIAL', 'WASTE_MANAGEMENT', 'FUMIGATION', 'DESIGN', 'MOVING', 'ERRAND', 'LOGISTICS'];
 const PRICING: PricingModel[] = ['QUOTATION_REQUIRED', 'CONSULTATION_REQUIRED', 'STARTING_FROM', 'FIXED'];
 
 interface Form {

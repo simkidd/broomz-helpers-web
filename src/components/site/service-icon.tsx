@@ -1,6 +1,5 @@
 import {
   Bug,
-  Package,
   Palette,
   Route,
   SprayCan,
@@ -15,7 +14,6 @@ const BY_KIND: Record<string, LucideIcon> = {
   JANITORIAL: SprayCan,
   WASTE_MANAGEMENT: Trash2,
   FUMIGATION: Bug,
-  PRODUCT_ORDER: Package,
   DESIGN: Palette,
   MOVING: Truck,
   ERRAND: Footprints,
@@ -25,7 +23,6 @@ const BY_SLUG: Record<string, LucideIcon> = {
   "janitorial-services": SprayCan,
   "waste-management": Trash2,
   fumigation: Bug,
-  "cleaning-product": Package,
   "interior-and-exterior-design": Palette,
   "moving-services": Truck,
   "errand-running": Footprints,
