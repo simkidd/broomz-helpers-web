@@ -50,7 +50,7 @@ export function SiteFooter({
               ["/booking", "Book a service"],
               ["/products", "Products"],
               ["/contact", "Contact"],
-              ["/account/login", "Customer sign in"],
+              ["/account", "Customer account"],
             ].map(([h, l]) => (
               <li key={h}>
                 <Link href={h} className="hover:text-gold">
@@ -106,11 +106,31 @@ export function SiteFooter({
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col gap-1 py-5 text-xs text-white/50 sm:flex-row sm:justify-between">
+        <div className="container-x flex flex-col gap-4 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+            <p>
+              © {new Date().getFullYear()} {BRAND.business}. All rights reserved.
+            </p>
+            <nav aria-label="Legal" className="flex gap-4">
+              <Link href="/terms" className="hover:text-gold">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-gold">
+                Privacy
+              </Link>
+            </nav>
+          </div>
           <p>
-            © {new Date().getFullYear()} {BRAND.business}. All rights reserved.
+            Designed and developed by{" "}
+            <a
+              href="https://ionidev.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white hover:text-gold"
+            >
+              ionidev
+            </a>
           </p>
-          <p>{BRAND.name} · Professional. Reliable. Trusted.</p>
         </div>
       </div>
     </footer>

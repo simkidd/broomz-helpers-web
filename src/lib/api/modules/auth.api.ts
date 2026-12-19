@@ -43,6 +43,11 @@ export const authApi = {
     );
     return unwrapPayload(response.data);
   },
+  updateMe: (input: { firstName: string; lastName: string; phone: string }) =>
+    apiClient.patch<AuthUser | { data: AuthUser }>("/auth/me", input)
+      .then((response) => unwrapPayload(response.data)),
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    apiClient.post("/auth/change-password", input),
   logout: async () => {
     try {
       await apiClient.post("/auth/logout", {});

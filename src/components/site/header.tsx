@@ -8,7 +8,6 @@ import {
   Phone,
   X,
   ArrowRight,
-  LayoutGrid,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
@@ -144,11 +143,11 @@ export function SiteHeader({
          
           {status === "authenticated" && user ? (
             <Button
-              href={user.role === "CUSTOMER" ? "/account/bookings" : "/admin"}
+              href={user.role === "CUSTOMER" ? "/account" : "/admin"}
               variant="outline"
               size="sm"
             >
-              {user.role === "CUSTOMER" ? "My bookings" : "Dashboard"}
+              {user.role === "CUSTOMER" ? "My account" : "Dashboard"}
             </Button>
           ) : (
             <Button href="/account/login" variant="ghost" size="sm">
@@ -278,7 +277,7 @@ export function SiteHeader({
                   href={
                     status === "authenticated" && user
                       ? user.role === "CUSTOMER"
-                        ? "/account/bookings"
+                        ? "/account"
                         : "/admin"
                       : "/account/login"
                   }

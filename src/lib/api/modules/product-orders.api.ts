@@ -34,6 +34,10 @@ export const productOrdersApi = {
     api.post<ProductOrder>("/product-orders", body),
   lookup: (body: LookupProductOrderInput) =>
     api.post<ProductOrder>("/product-orders/lookup", body),
+  myList: (params?: { page?: number; limit?: number; status?: ProductOrderStatus }) =>
+    api.get<Paginated<ProductOrder>>("/product-orders/my", params),
+  myGet: (reference: string) =>
+    api.get<ProductOrder>(`/product-orders/my/${encodeURIComponent(reference)}`),
   adminList: (params?: {
     page?: number;
     limit?: number;

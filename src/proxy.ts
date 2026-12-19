@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * Cheap first gate: send visitors without a session cookie to the right login page.
@@ -7,20 +7,33 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const hasSession = req.cookies.has('bh_rt');
+  const hasSession = req.cookies.has("bh_rt");
+  const isProtectedCustomerRoute =
+    pathname === "/account" ||
+    ["/account/bookings", "/account/product-orders", "/account/profile"].some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
+    );
+
   if (!hasSession) {
-    if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login') && !pathname.startsWith('/admin/reset-password') && !pathname.startsWith('/admin/forgot-password')) {
-      const url = new URL('/admin/login', req.url);
-      url.searchParams.set('next', pathname);
+    if (
+      pathname.startsWith("/admin") &&
+      !pathname.startsWith("/admin/login") &&
+      !pathname.startsWith("/admin/reset-password") &&
+      !pathname.startsWith("/admin/forgot-password")
+    ) {
+      const url = new URL("/admin/login", req.url);
+      url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
-    if (pathname.startsWith('/account/bookings')) {
-      const url = new URL('/account/login', req.url);
-      url.searchParams.set('next', pathname);
+    if (isProtectedCustomerRoute) {
+      const url = new URL("/account/login", req.url);
+      url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
   }
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/admin/:path*', '/account/bookings/:path*', '/account/bookings'] };
+export const config = {
+  matcher: ["/admin/:path*", "/account", "/account/:path*"],
+};

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { FaInstagram, FaTiktok } from "react-icons/fa6";
 import { ArrowRight, Check, Phone, ShieldCheck } from "lucide-react";
 import { Button, ErrorState, Photo } from "@/components/ui";
 import { ServiceIcon } from "@/components/site/service-icon";
-import { contactFrom, igUrl, ttUrl } from "@/components/site/contact";
+import { contactFrom } from "@/components/site/contact";
 import { serverGet, serverGetOrNull } from "@/lib/api/server";
 import type { Paginated, PublicSettings, Service } from "@/lib/api/types";
 import { BRAND } from "@/lib/env";
@@ -183,25 +182,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="container-x flex justify-between py-5 text-sm">
-        <span>Broomz Empire Limited</span>
-        <div className="flex gap-4">
-          <a
-            href={igUrl(contact.instagram)}
-            aria-label="Instagram"
-            className="hover:text-gold-dark"
-          >
-            <FaInstagram className="size-5" aria-hidden />
-          </a>
-          <a
-            href={ttUrl(contact.tiktok)}
-            aria-label="TikTok"
-            className="hover:text-gold-dark"
-          >
-            <FaTiktok className="size-5" aria-hidden />
-          </a>
-        </div>
-      </div>
     </>
   );
 }
