@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Package } from "lucide-react";
-import { Button, ErrorState, Photo } from "@/components/ui";
+import { Button, ErrorState } from "@/components/ui";
+import { ProductImageGallery } from "@/components/site/product-image-gallery";
 import { ServerApiError, serverGet } from "@/lib/api/server";
 import type { Product } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
@@ -42,27 +42,7 @@ export default async function ProductPage({ params }: Props) {
     );
   return (
     <div className="container-x grid gap-10 py-14 lg:grid-cols-2 lg:py-20">
-      <div className="space-y-3">
-        <Photo
-          src={p.images[0]?.url}
-          alt={p.images[0]?.altText ?? p.name}
-          className="aspect-square w-full"
-          icon={<Package className="size-20" strokeWidth={1} />}
-        />
-        {p.images.length > 1 && (
-          <ul className="grid grid-cols-4 gap-3">
-            {p.images.slice(1, 5).map((im) => (
-              <li key={im.id}>
-                <Photo
-                  src={im.url}
-                  alt={im.altText ?? p.name}
-                  className="aspect-square w-full"
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ProductImageGallery key={p.id} images={p.images} productName={p.name} />
       <div>
         <p className="eyebrow">Cleaning product</p>
         <h1 className="mt-2 text-4xl">{p.name}</h1>

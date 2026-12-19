@@ -87,7 +87,8 @@ export function FieldBuilder({
             type="button"
             variant="ghost"
             size="sm"
-            className="sm:col-span-2 text-red-700"
+            className="sm:col-span-2"
+            surfaceClassName="text-red-700"
             onClick={() => onChange(fields.filter((_, n) => n !== i))}
           >
             <Trash2 className="size-4" aria-hidden />

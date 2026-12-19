@@ -119,7 +119,7 @@ export function BookingView({ booking, contact, onChanged }: { booking: PublicBo
       {(booking.canReschedule || booking.canCancel) && (
         <div className="flex flex-wrap gap-3 border-t border-line pt-6">
           {booking.canReschedule && <Button variant="outline" onClick={() => setDialog('reschedule')}>Reschedule</Button>}
-          {booking.canCancel && <Button variant="ghost" className="text-red-700 hover:bg-red-50" onClick={() => setDialog('cancel')}>Cancel booking</Button>}
+          {booking.canCancel && <Button variant="ghost" surfaceClassName="text-red-700 hover:bg-red-50" onClick={() => setDialog('cancel')}>Cancel booking</Button>}
         </div>
       )}
 

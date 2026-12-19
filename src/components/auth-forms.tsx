@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, PasswordInput } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { authApi } from "@/lib/api/modules/auth.api";
 import { useUser } from "@/hooks/use-user";
@@ -74,8 +74,7 @@ export function LoginForm({ audience }: { audience: "customer" | "admin" }) {
       </Field>
       <Field label="Password" error={errors.password?.message}>
         {(p) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             {...p}
             {...register("password")}
@@ -161,8 +160,7 @@ export function RegisterForm() {
         error={errors.password?.message}
       >
         {(p) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             {...p}
             {...register("password")}
@@ -301,8 +299,7 @@ export function ResetPasswordForm({
         error={errors.newPassword?.message}
       >
         {(p) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             {...p}
             {...register("newPassword")}

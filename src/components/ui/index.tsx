@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, Inbox, Loader2, X } from "lucide-react";
+import Image from "next/image";
+import { AlertTriangle, Eye, EyeOff, Inbox, Loader2, X } from "lucide-react";
 import {
   forwardRef,
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -20,16 +22,17 @@ import type { BookingStatus, PaymentStatus } from "@/lib/api/types";
 type Variant = "primary" | "gold" | "outline" | "ghost" | "danger" | "light";
 const variants: Record<Variant, string> = {
   primary:
-    "border-2 border-navy bg-navy text-white brutal-shadow-sm hover:-translate-x-px hover:-translate-y-px",
-  gold: "border-2 border-navy bg-gold text-navy brutal-shadow-sm hover:-translate-x-px hover:-translate-y-px",
+    "border-2 border-navy bg-navy text-white group-hover:translate-x-[3px] group-hover:translate-y-[3px]",
+  gold:
+    "border-2 border-navy bg-gold text-navy group-hover:translate-x-[3px] group-hover:translate-y-[3px]",
   outline:
-    "border-2 border-navy bg-white text-navy brutal-shadow-sm hover:bg-[#dfe9ff]",
+    "border-2 border-navy bg-white text-navy hover:bg-[#dfe9ff]",
   light:
-    "border-2 border-white bg-transparent text-white brutal-shadow-sm hover:bg-white hover:text-navy",
+    "border-2 border-white bg-transparent text-white hover:bg-white hover:text-navy",
   ghost:
     "border-2 border-transparent text-navy hover:border-navy hover:bg-white",
   danger:
-    "border-2 border-navy bg-red-600 text-white brutal-shadow-sm hover:bg-red-700",
+    "border-2 border-navy bg-red-600 text-white hover:bg-red-700",
 };
 const sizes = {
   sm: "h-9 px-3 text-sm",
@@ -42,6 +45,7 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: keyof typeof sizes;
   loading?: boolean;
   href?: string;
+  surfaceClassName?: string;
 }
 
 export function Button({
@@ -50,26 +54,46 @@ export function Button({
   loading,
   href,
   className,
+  surfaceClassName,
   children,
   disabled,
   ...rest
 }: BtnProps) {
-  const cls = cn(
-    "inline-flex items-center justify-center gap-2 rounded-none font-extrabold transition-[transform,background-color] duration-150 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
-    variants[variant],
-    sizes[size],
+  const shellClassName = cn(
+    "group relative inline-grid rounded-none font-extrabold disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
     className,
   );
+  const faceClassName = cn(
+    "relative z-10 col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-none transition-[translate,background-color] duration-150 whitespace-nowrap",
+    variants[variant],
+    sizes[size],
+    surfaceClassName,
+  );
+  const shadow =
+    variant === "ghost" ? null : (
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 translate-x-[3px] translate-y-[3px] bg-navy"
+      />
+    );
   if (href)
     return (
-      <Link href={href} className={cls}>
-        {children}
+      <Link href={href} className={shellClassName}>
+        {shadow}
+        <span className={faceClassName}>{children}</span>
       </Link>
     );
   return (
-    <button className={cls} disabled={disabled || loading} {...rest}>
-      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
-      {children}
+    <button
+      className={shellClassName}
+      disabled={disabled || loading}
+      {...rest}
+    >
+      {shadow}
+      <span className={faceClassName}>
+        {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        {children}
+      </span>
     </button>
   );
 }
@@ -131,6 +155,42 @@ export const Input = forwardRef<
 >(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cn(control, "h-10", className)} {...p} />;
 });
+
+export function PasswordInput({
+  className,
+  id,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const generatedId = useId();
+  const [visible, setVisible] = useState(false);
+  const inputId = id ?? generatedId;
+
+  return (
+    <div className="relative">
+      <Input
+        {...props}
+        id={inputId}
+        type={visible ? "text" : "password"}
+        className={cn("pr-11", className)}
+      />
+      <button
+        type="button"
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        aria-controls={inputId}
+        onClick={() => setVisible((value) => !value)}
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+      >
+        {visible ? (
+          <EyeOff className="size-4" aria-hidden />
+        ) : (
+          <Eye className="size-4" aria-hidden />
+        )}
+      </button>
+    </div>
+  );
+}
+
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
   TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -288,13 +348,13 @@ export function Dialog({
         if (e.target === ref.current) onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] rounded-sm border-2 border-navy p-0 brutal-shadow backdrop:bg-navy/60",
+         "m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-hidden rounded-sm border-2 border-navy p-0 brutal-shadow backdrop:bg-navy/60",
         wide ? "max-w-3xl" : "max-w-lg",
       )}
     >
       {open && (
-        <div className="max-h-[90vh] overflow-y-auto">
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-5 py-3">
+         <div>
+           <div className="flex items-center justify-between border-b border-line bg-white px-5 py-3">
             <h2 className="text-lg">{title}</h2>
             <button
               onClick={onClose}
@@ -304,7 +364,9 @@ export function Dialog({
               <X className="size-5" />
             </button>
           </div>
-          <div className="p-5">{children}</div>
+          <div className="max-h-[calc(90vh-4rem)] overflow-y-auto overscroll-contain p-5">
+            {children}
+          </div>
         </div>
       )}
     </dialog>
@@ -400,11 +462,13 @@ export function Photo({
   alt,
   className,
   icon,
+  sizes = "100vw",
 }: {
   src?: string | null;
   alt: string;
   className?: string;
   icon?: ReactNode;
+  sizes?: string;
 }) {
   const [failed, setFailed] = useFailed(src);
   if (!src || failed) {
@@ -421,19 +485,21 @@ export function Photo({
       </div>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className={cn("object-cover", className)}
-    />
+    <div className={cn("relative", className)}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        unoptimized
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="object-cover"
+      />
+    </div>
   );
 }
-import { useState } from "react";
 function useFailed(src?: string | null) {
   const [state, setState] = useState<{ src?: string | null; failed: boolean }>({
     src,

@@ -1,11 +1,23 @@
 const TZ = "Africa/Lagos";
+const wholeNairaFormatter = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+const nairaAndKoboFormatter = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 /** Amounts from the API are integer kobo. This is display-only formatting. */
 export function formatKobo(kobo: number | null | undefined): string {
   if (kobo === null || kobo === undefined) return "—";
-  const whole = Math.floor(Math.abs(kobo) / 100).toLocaleString("en-NG");
-  const frac = String(Math.abs(kobo) % 100).padStart(2, "0");
-  return `${kobo < 0 ? "-" : ""}₦${whole}${frac === "00" ? "" : `.${frac}`}`;
+  const formatter =
+    kobo % 100 === 0 ? wholeNairaFormatter : nairaAndKoboFormatter;
+  return formatter.format(kobo / 100);
 }
 
 /** Naira text typed by an admin → integer kobo, without floating point. Returns null if invalid. */

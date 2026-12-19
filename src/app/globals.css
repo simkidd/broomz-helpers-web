@@ -89,9 +89,6 @@
   .brutal-shadow {
     box-shadow: 6px 6px 0 #071b3b;
   }
-  .brutal-shadow-sm {
-    box-shadow: 3px 3px 0 #071b3b;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

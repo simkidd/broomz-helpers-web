@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { CustomerAccountNav } from "@/components/account/customer-account-nav";
 import { RequireAuth } from "@/components/require-auth";
-import { Button, ErrorState, Field, Input, Skeleton } from "@/components/ui";
+import { Button, ErrorState, Field, Input, PasswordInput, Skeleton } from "@/components/ui";
 import { useCurrentUserQuery } from "@/hooks/use-user";
 import { ApiError, applyAnonymous } from "@/lib/api/client";
 import { authApi } from "@/lib/api/modules/auth.api";
@@ -151,13 +151,13 @@ function ProfileSettings() {
               </p>
             </div>
             <Field label="Current password" required error={passwordForm.formState.errors.currentPassword?.message}>
-              {(props) => <Input {...props} {...passwordForm.register("currentPassword")} type="password" autoComplete="current-password" />}
+              {(props) => <PasswordInput {...props} {...passwordForm.register("currentPassword")} autoComplete="current-password" />}
             </Field>
             <Field label="New password" required error={passwordForm.formState.errors.newPassword?.message}>
-              {(props) => <Input {...props} {...passwordForm.register("newPassword")} type="password" autoComplete="new-password" />}
+              {(props) => <PasswordInput {...props} {...passwordForm.register("newPassword")} autoComplete="new-password" />}
             </Field>
             <Field label="Confirm new password" required error={passwordForm.formState.errors.confirmPassword?.message}>
-              {(props) => <Input {...props} {...passwordForm.register("confirmPassword")} type="password" autoComplete="new-password" />}
+              {(props) => <PasswordInput {...props} {...passwordForm.register("confirmPassword")} autoComplete="new-password" />}
             </Field>
             <Button type="submit" variant="outline" loading={changePassword.isPending}>
               Update password

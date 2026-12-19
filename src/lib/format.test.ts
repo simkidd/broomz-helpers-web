@@ -5,6 +5,8 @@ describe('money formatting (kobo ↔ naira)', () => {
   it('formats integer kobo', () => {
     expect(formatKobo(150000)).toBe('₦1,500');
     expect(formatKobo(1999)).toBe('₦19.99');
+    expect(formatKobo(1050)).toBe('₦10.50');
+    expect(formatKobo(-1999)).toBe('-₦19.99');
     expect(formatKobo(null)).toBe('—');
   });
   it('parses naira input to kobo without float error', () => {

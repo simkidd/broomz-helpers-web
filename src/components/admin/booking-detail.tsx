@@ -286,7 +286,7 @@ function Body({ id, onClose }: { id: string; onClose: () => void }) {
           <Button
             size="sm"
             variant="ghost"
-            className="text-red-700"
+            surfaceClassName="text-red-700"
             onClick={() => setMode("cancel")}
           >
             Cancel booking
@@ -670,7 +670,7 @@ function AssignForm({
               <Button
                 size="sm"
                 variant="ghost"
-                className="text-red-700"
+                surfaceClassName="text-red-700"
                 loading={unassign.isPending}
                 onClick={() => unassign.mutate(a.id)}
               >

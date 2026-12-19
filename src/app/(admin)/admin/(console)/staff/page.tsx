@@ -7,7 +7,7 @@ import { AdminTitle } from '@/components/admin/shell';
 import { HoursEditor } from '@/components/admin/hours-editor';
 import { SearchBox, TableWrap, Td, Th } from '@/components/admin/search-box';
 import { useAdminList } from '@/components/admin/use-list';
-import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Input, Pagination, Select, Skeleton } from '@/components/ui';
+import { Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Input, Pagination, PasswordInput, Select, Skeleton } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
 import { adminApi } from '@/lib/api/modules/admin.api';
 import { useUser } from '@/hooks/use-user';
@@ -67,7 +67,7 @@ function NewStaff({ onDone }: { onDone: () => void }) {
       <Field label="Phone" error={err.phone}>{(p) => <Input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} {...p} />}</Field>
       <Field label="Job title">{(p) => <Input value={f.jobTitle} onChange={(e) => set('jobTitle', e.target.value)} {...p} />}</Field>
       <Field label="Access level">{(p) => <Select value={f.role} onChange={(e) => set('role', e.target.value)} {...p}><option value="STAFF">Staff — sees assigned jobs only</option><option value="OPERATIONS_MANAGER">Operations Manager</option></Select>}</Field>
-      <Field label="Initial password" required error={err.password} help="Share it securely; they can change it after signing in." className="sm:col-span-2">{(p) => <Input type="password" autoComplete="new-password" value={f.password} onChange={(e) => set('password', e.target.value)} {...p} />}</Field>
+      <Field label="Initial password" required error={err.password} help="Share it securely; they can change it after signing in." className="sm:col-span-2">{(p) => <PasswordInput autoComplete="new-password" value={f.password} onChange={(e) => set('password', e.target.value)} {...p} />}</Field>
       <div className="flex justify-end gap-3 sm:col-span-2"><Button variant="ghost" onClick={onDone}>Cancel</Button><Button variant="gold" loading={create.isPending} onClick={submit}>Create</Button></div>
     </div>
   );

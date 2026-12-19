@@ -107,6 +107,7 @@ export default async function ProductsPage({
                       src={p.images[0]?.url}
                       alt={p.images[0]?.altText ?? p.name}
                       className="aspect-square w-full"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       icon={<Package className="size-12" strokeWidth={1.2} />}
                     />
                     <h2 className="mt-3 text-lg group-hover:text-gold-dark">
