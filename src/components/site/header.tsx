@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
@@ -43,6 +44,24 @@ export function Wordmark({ light }: { light?: boolean }) {
       >
         Broomz Empire Limited
       </span>
+    </Link>
+  );
+}
+
+export function EmpireLogo({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/"
+      aria-label="Broomz Empire home"
+      className={cn("inline-flex w-44 shrink-0", className)}
+    >
+      <Image
+        src="/images/broomz-empire-gold-logo.png"
+        alt="Broomz Empire"
+        width={1126}
+        height={370}
+        className="h-auto w-full object-contain"
+      />
     </Link>
   );
 }
@@ -98,7 +117,7 @@ export function SiteHeader({
       )}
     >
       <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-18">
-        <Wordmark />
+        <EmpireLogo className="w-28! sm:w-32!" />
         <nav aria-label="Main" className="hidden items-center lg:flex">
           {link("/", "Home")}
           {link("/about", "About")}

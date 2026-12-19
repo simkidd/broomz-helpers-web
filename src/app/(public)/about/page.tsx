@@ -19,7 +19,7 @@ export default async function AboutPage() {
         <div className="container-x grid lg:grid-cols-12">
           <div className="py-12 lg:col-span-8 lg:border-r-2 lg:border-line lg:py-16 lg:pr-12">
             <p className="text-sm font-black">About Broomz</p>
-            <h1 className="mt-5 max-w-[9ch] text-6xl leading-[0.88] !text-white sm:text-7xl">
+            <h1 className="mt-5 max-w-[500px] text-6xl leading-[0.88] !text-white sm:text-7xl">
               Professional. Reliable. Trusted.
             </h1>
           </div>

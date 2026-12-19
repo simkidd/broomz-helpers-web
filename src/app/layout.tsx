@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import NextTopLoader from "nextjs-toploader";
 import { Providers } from "@/components/providers";
 import { BRAND, SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-NG">
       <body>
+        <NextTopLoader color="var(--color-gold)" height={3} showSpinner={false} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-navy"

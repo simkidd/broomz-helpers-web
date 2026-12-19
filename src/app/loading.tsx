@@ -1,4 +1,4 @@
-import { Wordmark } from "@/components/site/header";
+import { EmpireLogo } from "@/components/site/header";
 
 export default function Loading() {
   return (
@@ -9,7 +9,7 @@ export default function Loading() {
         className="flex flex-col items-center gap-8"
       >
         <div className="motion-safe:animate-pulse">
-          <Wordmark />
+          <EmpireLogo className="w-52 sm:w-64" />
         </div>
         <div className="flex items-center gap-2" aria-hidden="true">
           <span className="size-2 motion-safe:animate-bounce bg-gold [animation-delay:-0.3s]" />

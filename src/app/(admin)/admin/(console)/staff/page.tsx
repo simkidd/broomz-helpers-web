@@ -66,7 +66,7 @@ function NewStaff({ onDone }: { onDone: () => void }) {
       <Field label="Email (sign-in)" required error={err.email}>{(p) => <Input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} {...p} />}</Field>
       <Field label="Phone" error={err.phone}>{(p) => <Input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} {...p} />}</Field>
       <Field label="Job title">{(p) => <Input value={f.jobTitle} onChange={(e) => set('jobTitle', e.target.value)} {...p} />}</Field>
-      <Field label="Access level">{(p) => <Select value={f.role} onChange={(e) => set('role', e.target.value)} {...p}><option value="STAFF">Staff — sees assigned jobs only</option><option value="OPERATIONS_MANAGER">Operations Manager</option></Select>}</Field>
+      <Field label="Role">{(p) => <Select value={f.role} onChange={(e) => set('role', e.target.value)} {...p}><option value="STAFF">Staff — sees assigned jobs only</option><option value="OPERATIONS_MANAGER">Operations Manager</option></Select>}</Field>
       <Field label="Initial password" required error={err.password} help="Share it securely; they can change it after signing in." className="sm:col-span-2">{(p) => <PasswordInput autoComplete="new-password" value={f.password} onChange={(e) => set('password', e.target.value)} {...p} />}</Field>
       <div className="flex justify-end gap-3 sm:col-span-2"><Button variant="ghost" onClick={onDone}>Cancel</Button><Button variant="gold" loading={create.isPending} onClick={submit}>Create</Button></div>
     </div>

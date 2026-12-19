@@ -86,8 +86,17 @@
   .brutal-border {
     border: 2px solid var(--color-line);
   }
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
   .brutal-shadow {
     box-shadow: 6px 6px 0 #071b3b;
+  }
+  .brutal-shadow-sm {
+    box-shadow: 3px 3px 0 var(--color-navy);
   }
 }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FaInstagram, FaTiktok } from "react-icons/fa6";
-import { Wordmark, type NavCategory } from "./header";
+import { EmpireLogo, type NavCategory } from "./header";
 import { igUrl, ttUrl } from "./contact";
 import { BRAND } from "@/lib/env";
 import { telHref } from "@/lib/format";
@@ -24,7 +24,7 @@ export function SiteFooter({
     <footer className="border-t-2 border-line bg-navy text-white/80">
       <div className="container-x grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-4">
-          <Wordmark light />
+          <EmpireLogo className="w-28! sm:w-32!" />
           <p className="mt-4 font-serif text-lg text-white">{BRAND.tagline}</p>
           <p className="mt-3 text-sm text-white/60">
             Broomz Empire Limited — a Nigerian multi-service business.
