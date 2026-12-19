@@ -84,7 +84,7 @@ export default function ProductOrdersPage() {
             setStatus(STATUSES.find((candidate) => candidate === value) ?? "");
             setPage(1);
           }}
-          className="w-56"
+          className="w-full sm:w-56"
         >
           <option value="">All statuses</option>
           {STATUSES.map((value) => (

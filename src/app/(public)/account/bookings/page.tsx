@@ -17,8 +17,6 @@ import {
   Skeleton,
   StatusBadge,
 } from "@/components/ui";
-import { RequireAuth } from "@/components/require-auth";
-import { CustomerAccountNav } from "@/components/account/customer-account-nav";
 import { ApiError } from "@/lib/api/client";
 import { bookingsApi } from "@/lib/api/modules/bookings.api";
 import { useUser } from "@/hooks/use-user";
@@ -57,8 +55,7 @@ function MyBookings() {
     onError: (e: ApiError) => toast.error(e.message),
   });
   return (
-    <div className="container-x py-12 lg:py-16">
-      <CustomerAccountNav />
+    <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">My account</p>
@@ -156,14 +153,10 @@ function MyBookings() {
           </form>
         </aside>
       </div>
-    </div>
+    </>
   );
 }
 
 export default function Page() {
-  return (
-    <RequireAuth roles={["CUSTOMER"]} loginPath="/account/login">
-      <MyBookings />
-    </RequireAuth>
-  );
+  return <MyBookings />;
 }

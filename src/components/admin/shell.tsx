@@ -248,10 +248,12 @@ export function AdminTitle({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-line pb-4">
-      <h1 className="text-3xl sm:text-4xl">{title}</h1>
+    <div className="mb-6 flex min-w-0 flex-col gap-3 border-b-2 border-line pb-4 xl:flex-row xl:items-center xl:justify-between">
+      <h1 className="min-w-0 text-3xl sm:text-4xl">{title}</h1>
       {children && (
-        <div className="flex items-center flex-col md:flex-row gap-2">{children}</div>
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:w-auto xl:justify-end">
+          {children}
+        </div>
       )}
     </div>
   );

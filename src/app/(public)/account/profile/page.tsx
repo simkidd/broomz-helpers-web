@@ -7,8 +7,6 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
-import { CustomerAccountNav } from "@/components/account/customer-account-nav";
-import { RequireAuth } from "@/components/require-auth";
 import { Button, ErrorState, Field, Input, PasswordInput, Skeleton } from "@/components/ui";
 import { useCurrentUserQuery } from "@/hooks/use-user";
 import { ApiError, applyAnonymous } from "@/lib/api/client";
@@ -84,8 +82,7 @@ function ProfileSettings() {
   });
 
   return (
-    <div className="container-x py-10 lg:py-14">
-      <CustomerAccountNav />
+    <>
       <header className="mb-8">
         <p className="eyebrow">Your account</p>
         <h1 className="mt-1 text-4xl">Profile and security</h1>
@@ -165,14 +162,10 @@ function ProfileSettings() {
           </form>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 export default function Page() {
-  return (
-    <RequireAuth roles={["CUSTOMER"]} loginPath="/account/login">
-      <ProfileSettings />
-    </RequireAuth>
-  );
+  return <ProfileSettings />;
 }

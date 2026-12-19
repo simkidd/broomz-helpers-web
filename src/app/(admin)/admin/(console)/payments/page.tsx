@@ -42,7 +42,7 @@ export default function PaymentsPage() {
       <AdminTitle title="Payments">
         {provider.data && (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold text-nowrap ${!provider.data.configured ? "bg-red-100 text-red-900" : provider.data.mode === "live" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}
+            className={`self-start rounded-full px-3 py-1 text-xs font-semibold text-nowrap sm:self-auto ${!provider.data.configured ? "bg-red-100 text-red-900" : provider.data.mode === "live" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}
           >
             Paystack:{" "}
             {provider.data.configured
@@ -62,7 +62,7 @@ export default function PaymentsPage() {
             setStatus(e.target.value);
             list.resetPage();
           }}
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="">All statuses</option>
           {[

@@ -62,7 +62,7 @@ export default function BookingsPage() {
           placeholder="Reference, name, phone…"
         />
       </AdminTitle>
-      <div className="mb-4 flex items-center flex-col md:flex-row gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Select
           aria-label="Filter by status"
           value={status}
@@ -70,7 +70,7 @@ export default function BookingsPage() {
             setStatus(e.target.value);
             list.resetPage();
           }}
-          className="w-48"
+          className="w-full min-w-0"
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
@@ -86,7 +86,7 @@ export default function BookingsPage() {
             setServiceId(e.target.value);
             list.resetPage();
           }}
-          className="w-56"
+          className="w-full min-w-0"
         >
           <option value="">All services</option>
           {services.data?.data.map((s) => (
@@ -103,7 +103,7 @@ export default function BookingsPage() {
             setFrom(e.target.value);
             list.resetPage();
           }}
-          className="w-40"
+          className="w-full min-w-0"
         />
         <Input
           type="date"
@@ -113,13 +113,13 @@ export default function BookingsPage() {
             setTo(e.target.value);
             list.resetPage();
           }}
-          className="w-40"
+          className="w-full min-w-0"
         />
         <Select
           aria-label="Sort"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="w-52"
+          className="w-full min-w-0"
         >
           <option value="createdAt:desc">Newest first</option>
           <option value="createdAt:asc">Oldest first</option>

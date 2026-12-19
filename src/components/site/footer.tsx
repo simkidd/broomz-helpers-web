@@ -50,7 +50,6 @@ export function SiteFooter({
               ["/booking", "Book a service"],
               ["/products", "Products"],
               ["/contact", "Contact"],
-              ["/account", "Customer account"],
             ].map(([h, l]) => (
               <li key={h}>
                 <Link href={h} className="hover:text-gold">

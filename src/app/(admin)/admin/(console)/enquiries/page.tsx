@@ -23,7 +23,7 @@ export default function EnquiriesPage() {
     <>
       <AdminTitle title="Enquiries">
         <SearchBox value={list.search} onChange={list.setSearch} />
-        <Select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); list.resetPage(); }} className="w-44"><option value="">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}</Select>
+        <Select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); list.resetPage(); }} className="w-full sm:w-44"><option value="">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}</Select>
       </AdminTitle>
       {list.isError ? <ErrorState title="Couldn’t load enquiries" onRetry={() => list.refetch()} /> : list.isLoading ? <Skeleton className="h-48" /> : list.data!.data.length === 0 ? <EmptyState title="No enquiries" /> : (
         <>

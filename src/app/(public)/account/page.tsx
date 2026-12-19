@@ -3,8 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, PackageCheck, UserRound } from "lucide-react";
-import { RequireAuth } from "@/components/require-auth";
-import { CustomerAccountNav } from "@/components/account/customer-account-nav";
 import { Button, EmptyState, ErrorState, Skeleton, StatusBadge } from "@/components/ui";
 import { useUser } from "@/hooks/use-user";
 import { bookingsApi } from "@/lib/api/modules/bookings.api";
@@ -45,8 +43,7 @@ function AccountOverview() {
     .slice(0, 5);
 
   return (
-    <div className="container-x py-10 lg:py-14">
-      <CustomerAccountNav />
+    <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Customer account</p>
@@ -167,14 +164,10 @@ function AccountOverview() {
           </ul>
         )}
       </section>
-    </div>
+    </>
   );
 }
 
 export default function Page() {
-  return (
-    <RequireAuth roles={["CUSTOMER"]} loginPath="/account/login">
-      <AccountOverview />
-    </RequireAuth>
-  );
+  return <AccountOverview />;
 }

@@ -3,8 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { use } from "react";
-import { CustomerAccountNav } from "@/components/account/customer-account-nav";
-import { RequireAuth } from "@/components/require-auth";
 import { ErrorState, Skeleton, StatusBadge } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
@@ -17,8 +15,7 @@ function ProductOrderDetail({ reference }: { reference: string }) {
   });
 
   return (
-    <div className="container-x py-10 lg:py-14">
-      <CustomerAccountNav />
+    <>
       <Link
         href="/account/product-orders"
         className="text-sm font-bold text-navy underline underline-offset-4"
@@ -99,7 +96,7 @@ function ProductOrderDetail({ reference }: { reference: string }) {
           </div>
         </article>
       )}
-    </div>
+    </>
   );
 }
 
@@ -109,9 +106,5 @@ export default function Page({
   params: Promise<{ reference: string }>;
 }) {
   const { reference } = use(params);
-  return (
-    <RequireAuth roles={["CUSTOMER"]} loginPath="/account/login">
-      <ProductOrderDetail reference={reference} />
-    </RequireAuth>
-  );
+  return <ProductOrderDetail reference={reference} />;
 }

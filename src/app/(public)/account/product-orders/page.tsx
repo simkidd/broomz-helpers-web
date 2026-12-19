@@ -3,8 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { CustomerAccountNav } from "@/components/account/customer-account-nav";
-import { RequireAuth } from "@/components/require-auth";
 import {
   Button,
   EmptyState,
@@ -25,8 +23,7 @@ function MyProductOrders() {
   });
 
   return (
-    <div className="container-x py-10 lg:py-14">
-      <CustomerAccountNav />
+    <>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Customer account</p>
@@ -86,14 +83,10 @@ function MyProductOrders() {
           </div>
         </>
       )}
-    </div>
+    </>
   );
 }
 
 export default function Page() {
-  return (
-    <RequireAuth roles={["CUSTOMER"]} loginPath="/account/login">
-      <MyProductOrders />
-    </RequireAuth>
-  );
+  return <MyProductOrders />;
 }

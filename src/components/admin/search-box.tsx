@@ -18,7 +18,7 @@ export function SearchBox({
     return () => clearTimeout(t);
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="relative">
+    <div className="relative w-full sm:w-64">
       <label htmlFor="admin-search" className="sr-only">
         Search
       </label>
@@ -31,7 +31,7 @@ export function SearchBox({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-64 max-w-full rounded-[3px] border border-line bg-white pl-9 pr-3 text-sm"
+        className="h-10 w-full rounded-[3px] border border-line bg-white pl-9 pr-3 text-sm"
       />
     </div>
   );

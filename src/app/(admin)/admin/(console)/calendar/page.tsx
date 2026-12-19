@@ -107,7 +107,7 @@ export default function CalendarPage() {
               aria-label="Filter by service"
               value={serviceId}
               onChange={(e) => setServiceId(e.target.value)}
-              className="w-48"
+              className="w-full sm:w-48"
             >
               <option value="">All services</option>
               {services.data?.data.map((s) => (
@@ -120,7 +120,7 @@ export default function CalendarPage() {
               aria-label="Filter by staff"
               value={staffProfileId}
               onChange={(e) => setStaffProfileId(e.target.value)}
-              className="w-48"
+              className="w-full sm:w-48"
             >
               <option value="">All staff</option>
               {staff.data?.data.map((s) => (
