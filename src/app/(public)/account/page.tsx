@@ -8,7 +8,7 @@ import { useUser } from "@/hooks/use-user";
 import { bookingsApi } from "@/lib/api/modules/bookings.api";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
 import { ApiError } from "@/lib/api/client";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, productOrderStatusLabel } from "@/lib/format";
 
 function AccountOverview() {
   const { user, logout } = useUser();
@@ -27,14 +27,19 @@ function AccountOverview() {
       reference: booking.reference,
       label: booking.service.name,
       status: booking.status,
+      statusLabel: undefined,
       createdAt: booking.createdAt,
       href: `/account/bookings/${booking.reference}`,
     })),
     ...(productOrders.data?.data ?? []).map((order) => ({
       id: order.id,
       reference: order.reference,
-      label: "Product request",
+      label: "Product order",
       status: order.status,
+      statusLabel: productOrderStatusLabel(
+        order.status,
+        order.paymentStatus,
+      ),
       createdAt: order.createdAt,
       href: `/account/product-orders/${order.reference}`,
     })),
@@ -157,7 +162,7 @@ function AccountOverview() {
                       {item.reference} · {fmtDateTime(item.createdAt)}
                     </p>
                   </div>
-                  <StatusBadge status={item.status} />
+                  <StatusBadge status={item.status} label={item.statusLabel} />
                 </Link>
               </li>
             ))}

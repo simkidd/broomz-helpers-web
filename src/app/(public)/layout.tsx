@@ -29,7 +29,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     <>
       <SiteHeader categories={categories} phone={contact.phones[0]} />
-      <main id="main">{children}</main>
+      <main id="main" className="min-h-[50dvh]">
+        {children}
+      </main>
       <SiteFooter categories={categories} contact={contact} />
       <FloatingContact whatsapp={contact.whatsapp} phone={contact.phones[0]} />
     </>

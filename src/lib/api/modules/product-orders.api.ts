@@ -3,6 +3,7 @@ import type {
   AdminProductOrder,
   Paginated,
   ProductOrder,
+  ProductOrderCheckoutResponse,
   ProductOrderStatus,
 } from "../types";
 
@@ -32,6 +33,8 @@ export interface UpdateProductOrderInput {
 export const productOrdersApi = {
   create: (body: CreateProductOrderInput) =>
     api.post<ProductOrder>("/product-orders", body),
+  checkout: (body: CreateProductOrderInput) =>
+    api.post<ProductOrderCheckoutResponse>("/product-orders/checkout", body),
   lookup: (body: LookupProductOrderInput) =>
     api.post<ProductOrder>("/product-orders/lookup", body),
   myList: (params?: { page?: number; limit?: number; status?: ProductOrderStatus }) =>

@@ -3,9 +3,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { Button, Field, Input, StatusBadge } from "@/components/ui";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
-import { formatKobo, fmtDateTime, titleCase } from "@/lib/format";
+import {
+  formatKobo,
+  fmtDateTime,
+  productOrderStatusLabel,
+} from "@/lib/format";
 
-export function ProductOrderTrackForm() {
+export function ProductOrderTrackForm({
+  initialReference,
+}: {
+  initialReference?: string;
+}) {
   const lookup = useMutation({
     mutationFn: productOrdersApi.lookup,
   });
@@ -23,10 +31,11 @@ export function ProductOrderTrackForm() {
           });
         }}
       >
-        <Field label="Order request reference" required>
+        <Field label="Order reference" required>
           {(props) => (
             <Input
               name="reference"
+              defaultValue={initialReference}
               placeholder="BHO-261218-AB12C"
               required
               autoCapitalize="characters"
@@ -48,7 +57,7 @@ export function ProductOrderTrackForm() {
         )}
         <div className="sm:col-span-2">
           <Button type="submit" variant="gold" loading={lookup.isPending}>
-            Find request
+            View order
           </Button>
         </div>
       </form>
@@ -57,16 +66,25 @@ export function ProductOrderTrackForm() {
         <section className="border-t border-line pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm text-muted">Order request</p>
+              <p className="text-sm text-muted">Product order</p>
               <p className="font-mono text-xl font-bold text-navy">
                 {lookup.data.reference}
               </p>
             </div>
-            <StatusBadge status={lookup.data.status} />
+            <StatusBadge
+              status={lookup.data.status}
+              label={productOrderStatusLabel(
+                lookup.data.status,
+                lookup.data.paymentStatus,
+              )}
+            />
           </div>
           <p className="mt-2 text-sm text-muted">
             Submitted {fmtDateTime(lookup.data.createdAt)} ·{" "}
-            {titleCase(lookup.data.status.replaceAll("_", " "))}
+            {productOrderStatusLabel(
+              lookup.data.status,
+              lookup.data.paymentStatus,
+            )}
           </p>
           <ul className="mt-5 divide-y divide-line border-y border-line">
             {lookup.data.items.map((item, index) => (
@@ -82,17 +100,30 @@ export function ProductOrderTrackForm() {
             ))}
           </ul>
           <p className="mt-4 text-sm">
-            Final total:{" "}
+            {lookup.data.paymentStatus ? "Order total:" : "Final quote:"}{" "}
             <strong>
               {lookup.data.quotedAmountKobo === null
                 ? "To be confirmed"
                 : formatKobo(lookup.data.quotedAmountKobo)}
             </strong>
           </p>
+          {lookup.data.paymentStatus && (
+            <p className="mt-2 text-sm">
+              Payment: {lookup.data.paymentStatus === "SUCCESS"
+                ? "received"
+                : lookup.data.paymentStatus.toLowerCase()}
+            </p>
+          )}
           <p className="mt-3 text-sm text-muted">
-            This request is not a purchase. We’ll contact you to confirm
-            availability, final price, and next steps before payment.
+            {lookup.data.paymentStatus
+              ? "Your order is being processed."
+              : "This is a quote request, not a purchase. We’ll contact you about the final price and next steps."}
           </p>
+          {lookup.data.paymentStatus === "PENDING" && lookup.data.paymentUrl && (
+            <Button href={lookup.data.paymentUrl} variant="gold" className="mt-4">
+              Continue to payment
+            </Button>
+          )}
         </section>
       )}
     </div>

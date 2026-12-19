@@ -32,6 +32,7 @@ import {
   fmtDateTime,
   koboToNairaInput,
   nairaToKobo,
+  productOrderStatusLabel,
   titleCase,
 } from "@/lib/format";
 
@@ -138,7 +139,13 @@ export default function ProductOrdersPage() {
                     {order.items.map((item) => item.description).join(", ")}
                   </Td>
                   <Td>
-                    <StatusBadge status={order.status} />
+                    <StatusBadge
+                      status={order.status}
+                      label={productOrderStatusLabel(
+                        order.status,
+                        order.paymentStatus,
+                      )}
+                    />
                   </Td>
                   <Td>{formatKobo(order.quotedAmountKobo)}</Td>
                   <Td>{fmtDateTime(order.createdAt)}</Td>
@@ -297,7 +304,7 @@ function OrderDetail({
           >
             {STATUSES.map((value) => (
               <option key={value} value={value}>
-                {titleCase(value.replaceAll("_", " "))}
+                {productOrderStatusLabel(value)}
               </option>
             ))}
           </Select>

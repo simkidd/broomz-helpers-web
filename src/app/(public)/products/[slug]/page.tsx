@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, ErrorState } from "@/components/ui";
 import { ProductImageGallery } from "@/components/site/product-image-gallery";
+import { ProductPurchaseActions } from "@/components/product-orders/product-purchase-actions";
 import { ServerApiError, serverGet } from "@/lib/api/server";
 import type { Product } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
@@ -59,12 +60,14 @@ export default async function ProductPage({ params }: Props) {
             <dt className="text-muted">Availability</dt>
             <dd
               className={
-                p.inStock
+                p.stockQuantity >= p.minOrderQuantity
                   ? "font-medium text-emerald-700"
                   : "font-medium text-red-700"
               }
             >
-              {p.inStock ? "In stock" : "Out of stock"}
+              {p.stockQuantity >= p.minOrderQuantity
+                ? "In stock"
+                : "Out of stock"}
             </dd>
           </div>
           <div>
@@ -72,20 +75,9 @@ export default async function ProductPage({ params }: Props) {
             <dd className="font-medium text-navy">{p.minOrderQuantity}</dd>
           </div>
         </dl>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button
-            href={`/product-orders/new?product=${encodeURIComponent(p.slug)}`}
-            variant="gold"
-            size="lg"
-            disabled={!p.inStock}
-          >
-            Start product order request
-          </Button>
-          <Button
-            href="/contact"
-            variant="outline"
-            size="lg"
-          >
+        <ProductPurchaseActions product={p} />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button href="/contact" variant="outline" size="lg">
             Ask a question
           </Button>
         </div>

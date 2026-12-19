@@ -75,6 +75,24 @@ export function titleCase(s: string) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+export function productOrderStatusLabel(
+  status: string,
+  paymentStatus?: string | null,
+) {
+  if (status === "PENDING" && paymentStatus === "PENDING")
+    return "Awaiting payment";
+  const labels: Record<string, string> = {
+    PENDING: "New",
+    UNDER_REVIEW: "Reviewing",
+    AWAITING_CUSTOMER: "Quote sent",
+    CONFIRMED: "Confirmed",
+    FULFILLED: "Complete",
+    CANCELLED: "Cancelled",
+    REJECTED: "Declined",
+  };
+  return labels[status] ?? titleCase(status);
+}
+
 /** "09073158159" → "tel:+2349073158159" */
 export function telHref(phone: string) {
   const d = phone.replace(/[^\d+]/g, "");

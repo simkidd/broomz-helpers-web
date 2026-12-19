@@ -240,8 +240,10 @@ const statusTone: Record<string, string> = {
 };
 export function StatusBadge({
   status,
+  label,
 }: {
   status: BookingStatus | PaymentStatus | string;
+  label?: string;
 }) {
   return (
     <span
@@ -250,10 +252,11 @@ export function StatusBadge({
         statusTone[status] ?? "bg-white text-navy",
       )}
     >
-      {status
-        .replace(/_/g, " ")
-        .toLowerCase()
-        .replace(/^\w/, (c) => c.toUpperCase())}
+      {label ??
+        status
+          .replace(/_/g, " ")
+          .toLowerCase()
+          .replace(/^\w/, (c) => c.toUpperCase())}
     </span>
   );
 }

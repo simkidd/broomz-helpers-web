@@ -37,7 +37,7 @@ export function ConfirmationClient() {
     queryFn: () => paymentsApi.verify(paystackRef!) as Promise<PaymentVerification>
   });
   // If the redirect only carried the payment reference, learn the booking reference from the verified result.
-  const effectiveRef = isBooking ? bookingRef : verify.data?.booking.reference ?? '';
+  const effectiveRef = isBooking ? bookingRef : verify.data?.booking?.reference ?? '';
 
   const booking = useQuery({
     queryKey: ['booking', effectiveRef, contact, verify.data?.status], enabled: !!effectiveRef && !!contact && !fresh,
@@ -90,6 +90,50 @@ export function ConfirmationClient() {
 }
 
 function PaymentBanner({ v }: { v: PaymentVerification }) {
+  if (v.productOrder) {
+    if (v.status === 'SUCCESS' || v.status === 'PARTIALLY_REFUNDED' || v.status === 'REFUNDED') {
+      return (
+        <div role="status" className="border border-emerald-200 bg-emerald-50 p-6">
+          <CheckCircle2 className="size-8 text-emerald-700" aria-hidden />
+          <h1 className="mt-2 text-3xl">Product order paid</h1>
+          <p className="mt-2 text-muted">
+            Payment of <strong>{formatKobo(v.amountKobo)}</strong> is confirmed
+            for order <strong>{v.productOrder.reference}</strong>.
+          </p>
+        </div>
+      );
+    }
+    if (v.status === 'PENDING' || v.status === 'ABANDONED') {
+      return (
+        <div role="status" className="border border-amber-200 bg-amber-50 p-6">
+          <Clock className="size-8 text-amber-700" aria-hidden />
+          <h1 className="mt-2 text-3xl">Payment not confirmed yet</h1>
+          <p className="mt-2 text-muted">
+            If you were charged, don’t pay again. Refresh shortly or contact us
+            with order {v.productOrder.reference}.
+          </p>
+        </div>
+      );
+    }
+    return (
+      <div role="alert" className="border border-red-200 bg-red-50 p-6">
+        <XCircle className="size-8 text-red-700" aria-hidden />
+        <h1 className="mt-2 text-3xl">Payment unsuccessful</h1>
+        <p className="mt-2 text-muted">
+          {v.gatewayResponse ?? 'The payment could not be verified.'} Order{' '}
+          {v.productOrder.reference} was not paid.
+        </p>
+      </div>
+    );
+  }
+  if (!v.booking) {
+    return (
+      <ErrorState
+        title="Payment is not linked to an order"
+        message="Contact us with your payment reference."
+      />
+    );
+  }
   if (v.status === 'SUCCESS' || v.status === 'PARTIALLY_REFUNDED' || v.status === 'REFUNDED') {
     return (
       <div role="status" className="border border-emerald-200 bg-emerald-50 p-6">

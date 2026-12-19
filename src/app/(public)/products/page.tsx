@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Package } from "lucide-react";
 import { Button, EmptyState, ErrorState, Photo } from "@/components/ui";
+import { ProductPurchaseActions } from "@/components/product-orders/product-purchase-actions";
 import { serverGet } from "@/lib/api/server";
 import type { Paginated, Product } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
@@ -9,7 +10,7 @@ import { formatKobo } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Cleaning Products",
   description:
-    "Browse Broomz Helpers cleaning products and place an order request.",
+    "Browse cleaning products, add items to your cart, and order online.",
 };
 
 export default async function ProductsPage({
@@ -35,20 +36,20 @@ export default async function ProductsPage({
       <section className="border-b-2 border-line bg-gold">
         <div className="container-x grid gap-8 py-12 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-8">
-            <p className="text-sm font-black">Product order requests</p>
+            <p className="text-sm font-black">Shop cleaning products</p>
             <h1 className="mt-4 text-6xl leading-[0.86] sm:text-7xl">
               Cleaning products.
             </h1>
           </div>
           <p className="max-w-md text-lg lg:col-span-4 lg:self-end">
-            Choose products and send an order request. Availability and final
-            price are confirmed with you.
+            Add products to your cart. Pay online for priced items or request a
+            quote for products priced on request.
           </p>
         </div>
       </section>
       <div className="container-x py-10 lg:py-14">
         <p className="mb-6 text-sm">
-          Already sent a product request?{" "}
+          Already placed an order or requested a quote?{" "}
           <Link
             href="/product-orders/track"
             className="font-semibold text-gold-dark underline"
@@ -118,12 +119,8 @@ export default async function ProductsPage({
                         ? `${formatKobo(p.priceKobo)}${p.unit ? ` / ${p.unit}` : ""}`
                         : "Price on request"}
                     </p>
-                    {!p.inStock && (
-                      <p className="text-sm font-medium text-red-700">
-                        Out of stock
-                      </p>
-                    )}
                   </Link>
+                  <ProductPurchaseActions product={p} compact />
                 </li>
               ))}
             </ul>

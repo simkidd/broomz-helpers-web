@@ -93,66 +93,69 @@ export default function PaymentsPage() {
             <thead>
               <tr>
                 <Th>Reference</Th>
-                <Th>Booking</Th>
+                <Th>Order</Th>
                 <Th>Type</Th>
                 <Th className="text-right">Amount</Th>
                 <Th>Status</Th>
                 <Th>Date</Th>
-                <Th className="text-right">Booking balance</Th>
+                <Th className="text-right">Balance</Th>
                 <Th />
               </tr>
             </thead>
             <tbody>
-              {list.data!.data.map((p) => (
-                <tr key={p.id}>
-                  <Td className="font-mono text-xs">{p.reference}</Td>
-                  <Td>
-                    <span className="font-mono text-xs font-bold">
-                      {p.booking.reference}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {p.booking.contactName}
-                    </span>
-                  </Td>
-                  <Td>{titleCase(p.type)}</Td>
-                  <Td className="text-right tabular-nums">
-                    {formatKobo(p.amountKobo)}
-                    {p.amountRefundedKobo > 0 && (
-                      <span className="block text-xs text-violet-700">
-                        refunded {formatKobo(p.amountRefundedKobo)}
+              {list.data!.data.map((p) => {
+                const order = p.booking ?? p.productOrder;
+                return (
+                  <tr key={p.id}>
+                    <Td className="font-mono text-xs">{p.reference}</Td>
+                    <Td>
+                      <span className="font-mono text-xs font-bold">
+                        {order?.reference ?? "—"}
                       </span>
-                    )}
-                  </Td>
-                  <Td>
-                    <StatusBadge status={p.status} />
-                  </Td>
-                  <Td>{fmtDateTime(p.paidAt ?? p.createdAt)}</Td>
-                  <Td className="text-right tabular-nums">
-                    {p.booking.quotedAmountKobo !== null
-                      ? formatKobo(
-                          Math.max(
-                            0,
-                            p.booking.quotedAmountKobo -
-                              p.booking.amountPaidKobo,
-                          ),
-                        )
-                      : "—"}
-                  </Td>
-                  <Td className="text-right">
-                    {canRefund &&
-                      (p.status === "SUCCESS" ||
-                        p.status === "PARTIALLY_REFUNDED") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setRefund(p)}
-                        >
-                          Refund
-                        </Button>
+                      <span className="block text-xs text-muted">
+                        {order?.contactName ?? "—"}
+                      </span>
+                    </Td>
+                    <Td>{titleCase(p.type)}</Td>
+                    <Td className="text-right tabular-nums">
+                      {formatKobo(p.amountKobo)}
+                      {p.amountRefundedKobo > 0 && (
+                        <span className="block text-xs text-violet-700">
+                          refunded {formatKobo(p.amountRefundedKobo)}
+                        </span>
                       )}
-                  </Td>
-                </tr>
-              ))}
+                    </Td>
+                    <Td>
+                      <StatusBadge status={p.status} />
+                    </Td>
+                    <Td>{fmtDateTime(p.paidAt ?? p.createdAt)}</Td>
+                    <Td className="text-right tabular-nums">
+                      {p.booking && p.booking.quotedAmountKobo !== null
+                        ? formatKobo(
+                            Math.max(
+                              0,
+                              p.booking.quotedAmountKobo -
+                                p.booking.amountPaidKobo,
+                            ),
+                          )
+                        : "—"}
+                    </Td>
+                    <Td className="text-right">
+                      {canRefund &&
+                        (p.status === "SUCCESS" ||
+                          p.status === "PARTIALLY_REFUNDED") && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setRefund(p)}
+                          >
+                            Refund
+                          </Button>
+                        )}
+                    </Td>
+                  </tr>
+                );
+              })}
             </tbody>
           </TableWrap>
           <div className="mt-4">

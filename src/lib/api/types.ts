@@ -140,7 +140,7 @@ export interface Product {
   unit: string | null;
   priceKobo: number | null;
   minOrderQuantity: number;
-  inStock: boolean;
+  stockQuantity: number;
   isActive: boolean;
   sortOrder: number;
   categoryId: string | null;
@@ -174,6 +174,9 @@ export interface ProductOrder {
   deliveryNotes: string | null;
   customerNotes: string | null;
   quotedAmountKobo: number | null;
+  paymentStatus: PaymentStatus | null;
+  paymentExpiresAt: string | null;
+  paymentUrl: string | null;
   items: ProductOrderItem[];
   createdAt: string;
   updatedAt: string;
@@ -183,6 +186,11 @@ export interface AdminProductOrder extends ProductOrder {
   contactEmail: string | null;
   contactPhone: string;
   adminNotes: string | null;
+}
+
+export interface ProductOrderCheckoutResponse {
+  order: ProductOrder;
+  authorizationUrl: string;
 }
 
 export interface Slot {
@@ -379,13 +387,20 @@ export interface AdminPayment {
   createdAt: string;
   customerEmail: string;
   channel: string | null;
-  booking: {
+  booking?: {
     id: string;
     reference: string;
     contactName: string;
     status: BookingStatus;
     quotedAmountKobo: number | null;
     amountPaidKobo: number;
+  };
+  productOrder?: {
+    id: string;
+    reference: string;
+    contactName: string;
+    status: ProductOrderStatus;
+    quotedAmountKobo: number | null;
   };
   refunds: { id: string; amountKobo: number; status: string }[];
 }
@@ -466,11 +481,16 @@ export interface PaymentVerification {
   amountKobo: number;
   paidAt: string | null;
   gatewayResponse: string | null;
-  booking: {
+  booking?: {
     reference: string;
     status: BookingStatus;
     quotedAmountKobo: number | null;
     amountPaidKobo: number;
     balanceKobo: number | null;
+  };
+  productOrder?: {
+    reference: string;
+    status: ProductOrderStatus;
+    quotedAmountKobo: number | null;
   };
 }

@@ -13,7 +13,11 @@ import {
 } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
-import { fmtDateTime, formatKobo } from "@/lib/format";
+import {
+  fmtDateTime,
+  formatKobo,
+  productOrderStatusLabel,
+} from "@/lib/format";
 
 function MyProductOrders() {
   const [page, setPage] = useState(1);
@@ -27,9 +31,9 @@ function MyProductOrders() {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Customer account</p>
-          <h1 className="mt-1 text-4xl">Product requests</h1>
+          <h1 className="mt-1 text-4xl">Product orders</h1>
           <p className="mt-2 text-muted">
-            Review request progress, quoted totals, and delivery details.
+            Review your orders, payment status, and delivery details.
           </p>
         </div>
         <Button href="/products" variant="gold">Browse products</Button>
@@ -73,7 +77,10 @@ function MyProductOrders() {
                         : formatKobo(order.quotedAmountKobo)}
                     </p>
                   </div>
-                  <StatusBadge status={order.status} />
+                  <StatusBadge
+                    status={order.status}
+                    label={productOrderStatusLabel(order.status, order.paymentStatus)}
+                  />
                 </Link>
               </li>
             ))}

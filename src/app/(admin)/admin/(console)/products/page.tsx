@@ -41,7 +41,7 @@ export default function ProductsPage() {
               <tr key={p.id}>
                 <Td><div className="flex items-center gap-3"><Photo src={p.images[0]?.url} alt="" className="size-10 shrink-0" /><span className="font-medium text-navy">{p.name}</span></div></Td>
                 <Td>{p.priceKobo !== null ? `${formatKobo(p.priceKobo)}${p.unit ? ` / ${p.unit}` : ''}` : 'On request'}</Td>
-                <Td>{p.inStock ? 'In stock' : <span className="text-red-700">Out</span>}</Td><Td>{p.isActive ? 'Active' : 'Inactive'}</Td>
+                <Td>{p.stockQuantity}</Td><Td>{p.isActive ? 'Active' : 'Inactive'}</Td>
                 <Td className="text-right"><div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditing({ p })}>{canEdit ? 'Edit' : 'View'}</Button>{canEdit && <Button size="sm" variant="danger" aria-label={`Delete ${p.name}`} onClick={() => setDeleting(p)}><Trash2 className="size-4" aria-hidden /></Button>}</div></Td>
               </tr>))}</tbody>
           </TableWrap>
@@ -65,7 +65,7 @@ export default function ProductsPage() {
 
 function ProductForm({ product, readOnly, onDone }: { product: Product | null; readOnly: boolean; onDone: () => void }) {
   const qc = useQueryClient();
-  const [f, setF] = useState({ name: product?.name ?? '', description: product?.description ?? '', unit: product?.unit ?? '', price: koboToNairaInput(product?.priceKobo), minQty: String(product?.minOrderQuantity ?? 1), inStock: product?.inStock ?? true, isActive: product?.isActive ?? true });
+  const [f, setF] = useState({ name: product?.name ?? '', description: product?.description ?? '', unit: product?.unit ?? '', price: koboToNairaInput(product?.priceKobo), minQty: String(product?.minOrderQuantity ?? 1), stockQuantity: String(product?.stockQuantity ?? 0), isActive: product?.isActive ?? true });
   const [images, setImages] = useState(product?.images ?? []);
   const [newImg, setNewImg] = useState('');
   const [imageToRemove, setImageToRemove] = useState<{ id: string; url: string } | null>(null);
@@ -89,9 +89,13 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
     if (f.description.trim().length < 5) e.description = 'Add a description';
     const price = f.price ? nairaToKobo(f.price) : null;
     if (f.price && price === null) e.price = 'Enter an amount in naira';
+    const stockQuantity = Number(f.stockQuantity);
+    if (!Number.isInteger(stockQuantity) || stockQuantity < 0) {
+      e.stockQuantity = 'Enter a stock quantity of 0 or more';
+    }
     setErr(e);
     if (Object.keys(e).length) return;
-    saved.mutate({ name: f.name.trim(), description: f.description.trim(), unit: f.unit.trim() || undefined, priceKobo: price, minOrderQuantity: Number(f.minQty) || 1, inStock: f.inStock, isActive: f.isActive });
+    saved.mutate({ name: f.name.trim(), description: f.description.trim(), unit: f.unit.trim() || undefined, priceKobo: price, minOrderQuantity: Number(f.minQty) || 1, stockQuantity, isActive: f.isActive });
   };
   return (
     <fieldset disabled={readOnly} className="space-y-4">
@@ -101,7 +105,7 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
         <Field label="Description" required error={err.description} className="sm:col-span-2">{(p) => <Textarea rows={4} value={f.description} onChange={(e) => set('description', e.target.value)} {...p} />}</Field>
         <Field label="Price (₦)" error={err.price} help="Leave empty for “price on request”.">{(p) => <Input inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} {...p} />}</Field>
         <Field label="Minimum order quantity">{(p) => <Input type="number" min={1} value={f.minQty} onChange={(e) => set('minQty', e.target.value)} {...p} />}</Field>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.inStock} onChange={(e) => set('inStock', e.target.checked)} className="accent-[#071B3B]" />In stock</label>
+        <Field label="Stock quantity" error={err.stockQuantity}>{(p) => <Input type="number" min={0} step={1} value={f.stockQuantity} onChange={(e) => set('stockQuantity', e.target.value)} {...p} />}</Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#071B3B]" />Active (visible on the site)</label>
       </div>
       {product ? (
