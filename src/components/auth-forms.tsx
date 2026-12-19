@@ -54,7 +54,7 @@ export function LoginForm({ audience }: { audience: "customer" | "admin" }) {
           router.replace(
             safeNext(
               next,
-              user.role === "CUSTOMER" ? "/account/bookings" : "/admin",
+              user.role === "CUSTOMER" ? "/account" : "/admin",
             ),
           );
         } catch (e) {
