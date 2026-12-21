@@ -13,7 +13,7 @@ import { ApiError } from '@/lib/api/client';
 import { productsApi } from '@/lib/api/modules/products.api';
 import { useUser } from '@/hooks/use-user';
 import { ADMIN_ROLES, type Product } from '@/lib/api/types';
-import { formatKobo, koboToNairaInput, nairaToKobo } from '@/lib/format';
+import { formatKobo, formatNairaInput, koboToNairaInput, nairaToKobo } from '@/lib/format';
 
 export default function ProductsPage() {
   const { user } = useUser();
@@ -103,7 +103,7 @@ function ProductForm({ product, readOnly, onDone }: { product: Product | null; r
         <Field label="Name" required error={err.name}>{(p) => <Input value={f.name} onChange={(e) => set('name', e.target.value)} {...p} />}</Field>
         <Field label="Unit" help="e.g. litre, pack">{(p) => <Input value={f.unit} onChange={(e) => set('unit', e.target.value)} {...p} />}</Field>
         <Field label="Description" required error={err.description} className="sm:col-span-2">{(p) => <Textarea rows={4} value={f.description} onChange={(e) => set('description', e.target.value)} {...p} />}</Field>
-        <Field label="Price (₦)" error={err.price} help="Leave empty for “price on request”.">{(p) => <Input inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} {...p} />}</Field>
+        <Field label="Price (₦)" error={err.price} help="Leave empty for “price on request”.">{(p) => <Input inputMode="decimal" value={f.price} onChange={(e) => set('price', formatNairaInput(e.target.value))} {...p} />}</Field>
         <Field label="Minimum order quantity">{(p) => <Input type="number" min={1} value={f.minQty} onChange={(e) => set('minQty', e.target.value)} {...p} />}</Field>
         <Field label="Stock quantity" error={err.stockQuantity}>{(p) => <Input type="number" min={0} step={1} value={f.stockQuantity} onChange={(e) => set('stockQuantity', e.target.value)} {...p} />}</Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} className="accent-[#071B3B]" />Active (visible on the site)</label>

@@ -29,6 +29,7 @@ import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
 import type { AdminProductOrder, ProductOrderStatus } from "@/lib/api/types";
 import {
   formatKobo,
+  formatNairaInput,
   fmtDateTime,
   koboToNairaInput,
   nairaToKobo,
@@ -318,7 +319,7 @@ function OrderDetail({
           <Input
             inputMode="decimal"
             value={quote}
-            onChange={(event) => setQuote(event.target.value)}
+            onChange={(event) => setQuote(formatNairaInput(event.target.value))}
             {...props}
           />
         )}

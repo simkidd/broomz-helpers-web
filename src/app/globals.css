@@ -53,7 +53,7 @@
   select {
     -webkit-tap-highlight-color: transparent;
   }
-  button{
+  button {
     cursor: pointer;
   }
 }

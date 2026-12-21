@@ -22,7 +22,13 @@ import { ApiError } from "@/lib/api/client";
 import { paymentsApi } from "@/lib/api/modules/payments.api";
 import { useUser } from "@/hooks/use-user";
 import { ADMIN_ROLES, type AdminPayment } from "@/lib/api/types";
-import { fmtDateTime, formatKobo, nairaToKobo, titleCase } from "@/lib/format";
+import {
+  fmtDateTime,
+  formatKobo,
+  formatNairaInput,
+  nairaToKobo,
+  titleCase,
+} from "@/lib/format";
 
 export default function PaymentsPage() {
   const { user } = useUser();
@@ -226,7 +232,7 @@ function RefundForm({ p, onDone }: { p: AdminPayment; onDone: () => void }) {
           <Input
             inputMode="decimal"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => setAmount(formatNairaInput(e.target.value))}
             {...f}
           />
         )}

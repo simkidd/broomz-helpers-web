@@ -15,7 +15,7 @@ import { adminApi } from '@/lib/api/modules/admin.api';
 import { servicesApi } from '@/lib/api/modules/services.api';
 import { useUser } from '@/hooks/use-user';
 import { ADMIN_ROLES, type BookingField, type Category, type DepositType, type PricingModel, type Service } from '@/lib/api/types';
-import { formatKobo, koboToNairaInput, nairaToKobo, titleCase } from '@/lib/format';
+import { formatKobo, formatNairaInput, koboToNairaInput, nairaToKobo, titleCase } from '@/lib/format';
 
 const KINDS = ['GENERAL', 'JANITORIAL', 'WASTE_MANAGEMENT', 'FUMIGATION', 'DESIGN', 'MOVING', 'ERRAND', 'LOGISTICS'];
 const PRICING: PricingModel[] = ['QUOTATION_REQUIRED', 'CONSULTATION_REQUIRED', 'STARTING_FROM', 'FIXED'];
@@ -133,9 +133,9 @@ function ServiceForm({ svc, categories, readOnly, onDone }: { svc: Service | nul
       <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
         {!svc && <Field label="Type of service" help="Chooses the starting booking requirements">{(p) => <Select value={f.kind} onChange={(e) => set('kind', e.target.value)} {...p}>{KINDS.map((k) => <option key={k}>{k}</option>)}</Select>}</Field>}
         <Field label="Pricing model">{(p) => <Select value={f.pricingModel} onChange={(e) => set('pricingModel', e.target.value as PricingModel)} {...p}>{PRICING.map((k) => <option key={k} value={k}>{titleCase(k)}</option>)}</Select>}</Field>
-        <Field label="Base price (₦, optional)" error={err.basePrice} help="Never shown unless you set it.">{(p) => <Input inputMode="decimal" value={f.basePrice} onChange={(e) => set('basePrice', e.target.value)} {...p} />}</Field>
+        <Field label="Base price (₦, optional)" error={err.basePrice} help="Never shown unless you set it.">{(p) => <Input inputMode="decimal" value={f.basePrice} onChange={(e) => set('basePrice', formatNairaInput(e.target.value))} {...p} />}</Field>
         <Field label="Deposit">{(p) => <Select value={f.depositType} onChange={(e) => set('depositType', e.target.value as DepositType)} {...p}><option value="NONE">No deposit rule</option><option value="PERCENTAGE">Percentage of quote</option><option value="FIXED_AMOUNT">Fixed amount</option></Select>}</Field>
-        {f.depositType !== 'NONE' && <Field label={f.depositType === 'PERCENTAGE' ? 'Deposit (%)' : 'Deposit (₦)'} error={err.depositValue}>{(p) => <Input inputMode="decimal" value={f.depositValue} onChange={(e) => set('depositValue', e.target.value)} {...p} />}</Field>}
+        {f.depositType !== 'NONE' && <Field label={f.depositType === 'PERCENTAGE' ? 'Deposit (%)' : 'Deposit (₦)'} error={err.depositValue}>{(p) => <Input inputMode="decimal" value={f.depositValue} onChange={(e) => set('depositValue', f.depositType === 'FIXED_AMOUNT' ? formatNairaInput(e.target.value) : e.target.value)} {...p} />}</Field>}
       </div>
 
       <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-4">

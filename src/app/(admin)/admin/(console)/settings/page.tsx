@@ -10,7 +10,7 @@ import { Button, ConfirmDialog, ErrorState, Field, Input, Select, Skeleton } fro
 import { ApiError } from '@/lib/api/client';
 import { adminApi } from '@/lib/api/modules/admin.api';
 import { useUser } from '@/hooks/use-user';
-import { ADMIN_ROLES, MANAGEMENT_ROLES } from '@/lib/api/types';
+import { MANAGEMENT_ROLES } from '@/lib/api/types';
 import { fmtDate } from '@/lib/format';
 import { phoneSchema } from '@/lib/schemas';
 
@@ -22,9 +22,9 @@ interface Blocked { id: string; scope: string; date: string; startTime: string |
 
 export default function SettingsPage() {
   const { user } = useUser();
-  const canEdit = !!user && ADMIN_ROLES.includes(user.role);
+  const canEdit = user?.role === 'SUPER_ADMIN';
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['settings'], queryFn: () => adminApi.settingsGet() as Promise<Settings> });
+  const q = useQuery({ queryKey: ['settings'], queryFn: () => adminApi.settingsGet() as Promise<Settings>, enabled: canEdit });
   const [f, setF] = useState<Record<string, string>>({});
   const [seeded, setSeeded] = useState<Settings | null>(null);
   if (q.data && seeded !== q.data) {
@@ -51,6 +51,14 @@ export default function SettingsPage() {
     });
   };
 
+  if (user && !canEdit) {
+    return (
+      <ErrorState
+        title="Access denied"
+        message="Only Super Admins can manage business settings."
+      />
+    );
+  }
   if (q.isError) return <ErrorState title="Couldn’t load settings" onRetry={() => q.refetch()} />;
   if (!q.data) return <Skeleton className="h-96" />;
   const text = (k: string, label: string, extra: { help?: string; type?: string; className?: string } = {}) => (

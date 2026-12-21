@@ -28,12 +28,30 @@ export function nairaToKobo(input: string): number | null {
   return Number(w) * 100 + Number(f.padEnd(2, "0"));
 }
 
+/** Format a Naira amount input string with thousand-separator commas while typing (e.g. "10100" -> "10,100"). */
+export function formatNairaInput(raw: string): string {
+  const cleaned = raw.replace(/[^\d.]/g, "");
+  if (!cleaned) return "";
+  const dot = cleaned.indexOf(".");
+  const wholeRaw = dot === -1 ? cleaned : cleaned.slice(0, dot);
+  const fracRaw =
+    dot === -1 ? "" : cleaned.slice(dot + 1).replace(/\./g, "").slice(0, 2);
+  const wholeTrimmed = wholeRaw.replace(/^0+(?=\d)/, "");
+  const wholeFormatted = (wholeTrimmed || (dot !== -1 ? "0" : "")).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ",",
+  );
+  return dot === -1 ? wholeFormatted : `${wholeFormatted}.${fracRaw}`;
+}
+
 export function koboToNairaInput(kobo: number | null | undefined): string {
   if (kobo === null || kobo === undefined) return "";
   const f = kobo % 100;
-  return f === 0
-    ? String(kobo / 100)
-    : `${Math.floor(kobo / 100)}.${String(f).padStart(2, "0")}`;
+  const plain =
+    f === 0
+      ? String(kobo / 100)
+      : `${Math.floor(kobo / 100)}.${String(f).padStart(2, "0")}`;
+  return formatNairaInput(plain);
 }
 
 export const fmtDate = (iso: string | Date | null | undefined) =>

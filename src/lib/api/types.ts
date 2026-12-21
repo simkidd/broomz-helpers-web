@@ -17,6 +17,31 @@ export const MANAGEMENT_ROLES: Role[] = [
 ];
 export const ADMIN_ROLES: Role[] = ["SUPER_ADMIN", "ADMIN"];
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  role: Role;
+}
+
+export interface AuditLog {
+  id: string;
+  actorId: string | null;
+  actorLabel: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  metadata: Record<string, unknown> | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   statusCode: number;
@@ -70,6 +95,19 @@ export interface AuthUser {
   lastName: string;
   phone: string | null;
   role: Role;
+}
+
+export interface AuditLog {
+  id: string;
+  actorId: string | null;
+  actorLabel: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  metadata: Record<string, unknown> | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
 }
 
 export interface BookingField {

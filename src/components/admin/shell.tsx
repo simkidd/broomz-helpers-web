@@ -4,12 +4,14 @@ import {
   BarChart3,
   CalendarDays,
   CreditCard,
+  History,
   Home,
   Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
+  ShieldCheck,
   ShoppingBag,
   Settings,
   Users,
@@ -63,7 +65,7 @@ const NAV: {
     href: "/admin/categories",
     label: "Categories",
     icon: Layers,
-    roles: MANAGEMENT_ROLES,
+    roles: ["SUPER_ADMIN"],
   },
   {
     href: "/admin/products",
@@ -82,6 +84,12 @@ const NAV: {
     label: "Staff",
     icon: UserCog,
     roles: MANAGEMENT_ROLES,
+  },
+  {
+    href: "/admin/users",
+    label: "Users",
+    icon: ShieldCheck,
+    roles: ["SUPER_ADMIN"],
   },
   {
     href: "/admin/customers",
@@ -105,7 +113,13 @@ const NAV: {
     href: "/admin/settings",
     label: "Settings",
     icon: Settings,
-    roles: MANAGEMENT_ROLES,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    href: "/admin/audit-logs",
+    label: "Audit logs",
+    icon: History,
+    roles: ["SUPER_ADMIN"],
   },
 ];
 
@@ -150,6 +164,7 @@ function Shell({ children }: { children: ReactNode }) {
       <Link
         href="/"
         onClick={() => setOpen(false)}
+        target="_blank"
         className="flex items-center gap-3 border-2 border-transparent px-3 py-2.5 text-sm font-bold text-white/75 hover:border-white hover:text-white"
       >
         <Home className="size-4" aria-hidden />
@@ -164,7 +179,9 @@ function Shell({ children }: { children: ReactNode }) {
           aria-hidden
           className="flex size-9 shrink-0 items-center justify-center border border-white/20 bg-white/10 text-sm font-bold text-gold"
         >
-          {user?.firstName?.charAt(0).toUpperCase() ?? <UserCog className="size-4" />}
+          {user?.firstName?.charAt(0).toUpperCase() ?? (
+            <UserCog className="size-4" />
+          )}
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-white">
@@ -187,8 +204,8 @@ function Shell({ children }: { children: ReactNode }) {
     </div>
   );
   return (
-    <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="hidden flex-col overflow-hidden border-r-2 border-line bg-navy lg:sticky lg:top-0 lg:flex lg:h-screen">
+    <div className="min-h-screen bg-paper lg:pl-60">
+      <aside className="hidden flex-col overflow-hidden border-r-2 border-line bg-navy lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-60">
         <div className="shrink-0 border-b border-white/10 p-5">
           <EmpireLogo className="w-36!" />
         </div>

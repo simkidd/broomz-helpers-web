@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatKobo, koboToNairaInput, nairaToKobo, telHref, waHref } from './format';
+import { formatKobo, formatNairaInput, koboToNairaInput, nairaToKobo, telHref, waHref } from './format';
 
 describe('money formatting (kobo ↔ naira)', () => {
   it('formats integer kobo', () => {
@@ -15,8 +15,10 @@ describe('money formatting (kobo ↔ naira)', () => {
     expect(nairaToKobo('0.1')).toBe(10);
     expect(nairaToKobo('abc')).toBeNull();
     expect(nairaToKobo('1.234')).toBeNull();
-    expect(koboToNairaInput(150000)).toBe('1500');
+    expect(koboToNairaInput(150000)).toBe('1,500');
     expect(koboToNairaInput(1999)).toBe('19.99');
+    expect(formatNairaInput('10100')).toBe('10,100');
+    expect(formatNairaInput('10100.5')).toBe('10,100.5');
   });
 });
 

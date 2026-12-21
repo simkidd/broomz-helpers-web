@@ -20,7 +20,7 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { adminApi } from "@/lib/api/modules/admin.api";
 import { useUser } from "@/hooks/use-user";
-import { ADMIN_ROLES, type Category } from "@/lib/api/types";
+import { type Category } from "@/lib/api/types";
 
 type CategoryDraft = {
   name: string;
@@ -42,12 +42,22 @@ const draftFrom = (category?: Category): CategoryDraft => ({
 
 export default function CategoriesPage() {
   const { user } = useUser();
-  const canEdit = !!user && ADMIN_ROLES.includes(user.role);
+  const canEdit = user?.role === "SUPER_ADMIN";
   const queryClient = useQueryClient();
   const categories = useQuery({
     queryKey: ["categories-admin"],
     queryFn: adminApi.categories,
+    enabled: canEdit,
   });
+
+  if (user && !canEdit) {
+    return (
+      <ErrorState
+        title="Access denied"
+        message="Only Super Admins can manage service categories."
+      />
+    );
+  }
   const [editing, setEditing] = useState<Category | null | undefined>();
   const [deleting, setDeleting] = useState<Category | null>(null);
 

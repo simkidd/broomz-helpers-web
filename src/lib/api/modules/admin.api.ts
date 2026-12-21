@@ -1,5 +1,5 @@
 import { api } from "../client";
-import type { Category } from "../types";
+import type { Category, Role } from "../types";
 
 export const adminApi = {
   dashboard: (params?: { days?: number }) =>
@@ -16,8 +16,7 @@ export const adminApi = {
     api.post<Category>("/admin/service-categories", body),
   categoryUpdate: (id: string, body: object) =>
     api.patch<Category>(`/admin/service-categories/${id}`, body),
-  categoryRemove: (id: string) =>
-    api.delete(`/admin/service-categories/${id}`),
+  categoryRemove: (id: string) => api.delete(`/admin/service-categories/${id}`),
   staffList: (params?: { page?: number; limit?: number; search?: string }) =>
     api.get("/admin/staff", params),
   staffCreate: (body: object) => api.post("/admin/staff", body),
@@ -25,6 +24,17 @@ export const adminApi = {
     api.patch(`/admin/staff/${id}`, body),
   staffSchedule: (id: string, params: { from: string }) =>
     api.get(`/admin/staff/${id}/schedule`, params),
+  usersList: (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    role?: Role;
+  }) => api.get("/admin/users", params),
+  userCreate: (body: object) => api.post("/admin/users", body),
+  userUpdate: (id: string, body: object) =>
+    api.patch(`/admin/users/${id}`, body),
+  userResetPassword: (id: string, newPassword: string) =>
+    api.post(`/admin/users/${id}/reset-password`, { newPassword }),
   settingsGet: () => api.get("/admin/settings"),
   settingsUpdate: (body: object) => api.patch("/admin/settings", body),
   blockedDates: (

@@ -29,6 +29,7 @@ import {
   fmtDateTime,
   fmtTime,
   formatKobo,
+  formatNairaInput,
   koboToNairaInput,
   nairaToKobo,
   titleCase,
@@ -470,7 +471,7 @@ function ApproveForm({
               <Input
                 inputMode="decimal"
                 value={quote}
-                onChange={(e) => setQuote(e.target.value)}
+                onChange={(e) => setQuote(formatNairaInput(e.target.value))}
                 {...p}
               />
             )}
@@ -483,7 +484,7 @@ function ApproveForm({
               <Input
                 inputMode="decimal"
                 value={deposit}
-                onChange={(e) => setDeposit(e.target.value)}
+                onChange={(e) => setDeposit(formatNairaInput(e.target.value))}
                 {...p}
               />
             )}
