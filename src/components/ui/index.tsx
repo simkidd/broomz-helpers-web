@@ -7,7 +7,6 @@ import {
   forwardRef,
   useEffect,
   useId,
-  useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -15,6 +14,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import type { BookingStatus, PaymentStatus } from "@/lib/api/types";
 
@@ -23,16 +23,13 @@ type Variant = "primary" | "gold" | "outline" | "ghost" | "danger" | "light";
 const variants: Record<Variant, string> = {
   primary:
     "border-2 border-navy bg-navy text-white group-hover:translate-x-[3px] group-hover:translate-y-[3px]",
-  gold:
-    "border-2 border-navy bg-gold text-navy group-hover:translate-x-[3px] group-hover:translate-y-[3px]",
-  outline:
-    "border-2 border-navy bg-white text-navy hover:bg-[#dfe9ff]",
+  gold: "border-2 border-navy bg-gold text-navy group-hover:translate-x-[3px] group-hover:translate-y-[3px]",
+  outline: "border-2 border-navy bg-white text-navy hover:bg-[#dfe9ff]",
   light:
     "border-2 border-white bg-transparent text-white hover:bg-white hover:text-navy",
   ghost:
     "border-2 border-transparent text-navy hover:border-navy hover:bg-white",
-  danger:
-    "border-2 border-navy bg-red-600 text-white hover:bg-red-700",
+  danger: "border-2 border-navy bg-red-600 text-white hover:bg-red-700",
 };
 const sizes = {
   sm: "h-9 px-3 text-sm",
@@ -84,11 +81,7 @@ export function Button({
       </Link>
     );
   return (
-    <button
-      className={shellClassName}
-      disabled={disabled || loading}
-      {...rest}
-    >
+    <button className={shellClassName} disabled={disabled || loading} {...rest}>
       {shadow}
       <span className={faceClassName}>
         {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
@@ -322,7 +315,7 @@ export function EmptyState({
   );
 }
 
-// ───────────── Dialog (native <dialog>: focus trap + Esc for free) ─────────────
+// ───────────── Dialog (portal overlay so toasts stay above the modal) ─────────────
 export function Dialog({
   open,
   onClose,
@@ -336,43 +329,58 @@ export function Dialog({
   children: ReactNode;
   wide?: boolean;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4"
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
-      className={cn(
-         "m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-hidden rounded-sm border-2 border-navy p-0 brutal-shadow backdrop:bg-navy/60",
-        wide ? "max-w-3xl" : "max-w-lg",
-      )}
     >
-      {open && (
-         <div>
-           <div className="flex items-center justify-between border-b border-line bg-white px-5 py-3">
-            <h2 className="text-lg">{title}</h2>
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="rounded p-1 hover:bg-navy/5"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-          <div className="max-h-[calc(90vh-4rem)] overflow-y-auto overscroll-contain p-5">
-            {children}
-          </div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={cn(
+          "max-h-[90vh] w-full overflow-hidden rounded-sm border-2 border-navy bg-white p-0 brutal-shadow",
+          wide ? "max-w-3xl" : "max-w-lg",
+        )}
+      >
+        <div className="flex items-center justify-between border-b border-line bg-white px-5 py-3">
+          <h2 id={titleId} className="text-lg">
+            {title}
+          </h2>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded p-1 hover:bg-navy/5"
+          >
+            <X className="size-5" />
+          </button>
         </div>
-      )}
-    </dialog>
+        <div className="max-h-[calc(90vh-4rem)] overflow-y-auto overscroll-contain p-5">
+          {children}
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -401,11 +409,7 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button
-            variant="danger"
-            loading={loading}
-            onClick={onConfirm}
-          >
+          <Button variant="danger" loading={loading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>
