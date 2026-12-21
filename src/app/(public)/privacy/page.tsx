@@ -6,7 +6,8 @@ import {
 
 export const metadata: Metadata = {
   title: "Privacy Notice",
-  description: "Draft privacy notice for Broomz Helpers customers.",
+  description:
+    "How Broomz Helpers (Broomz Empire Limited) collects, uses, and protects your personal information.",
 };
 
 const sections: LegalSection[] = [
@@ -14,76 +15,86 @@ const sections: LegalSection[] = [
     id: "who-we-are",
     title: "Who we are",
     paragraphs: [
-      "Broomz Helpers is the trading name of Broomz Empire Limited. This draft explains how information may be handled when you use our website, create an account, contact us, or submit a service or product request.",
-      "Effective date: [insert approved effective date]. Privacy contact: [insert approved privacy contact email].",
+      "Broomz Helpers is the trading name of Broomz Empire Limited, a Nigerian home and commercial services company. This Privacy Notice explains how we collect, use, store, and protect your personal information when you visit our website, create an account, submit an enquiry, book a service, or place a product order.",
+      "Effective date: December 2026. For privacy enquiries or data requests, reach us via our Contact page or by phone on 09073158159 or 09032751456.",
     ],
   },
   {
     id: "information",
-    title: "Information we may collect",
+    title: "Information we collect",
     paragraphs: [
-      "Depending on how you use the website, we may receive information you provide directly, such as:",
+      "We collect only the information needed to deliver our services and operate your account, including:",
     ],
     bullets: [
-      "Account and contact details, including your name, email address, and phone number.",
-      "Service booking details, including requested service, schedule, address, and instructions.",
-      "Product-request details, including requested items, quantities, and delivery information.",
-      "Enquiry messages and any information you choose to include in them.",
-      "Payment references and transaction status returned by the payment provider, where you use online payment.",
+      "Account and contact details: your full name, email address, phone number, and encrypted sign-in credentials.",
+      "Service booking details: requested service, preferred date and time, service address, location notes, and job instructions.",
+      "Product order details: selected items, quantities, delivery address, and delivery notes.",
+      "Enquiries and communications: messages you send through our contact form, email, phone, or WhatsApp.",
+      "Payment records: payment references, amounts in NGN, timestamps, and transaction status returned by Paystack (we never store full card numbers or bank PINs).",
     ],
   },
   {
     id: "use",
-    title: "How we may use information",
+    title: "How we use your information",
     paragraphs: [
-      "We may use information to respond to enquiries, manage accounts, review and fulfil booking or product requests, confirm availability and pricing, arrange payment or delivery, provide updates, protect the website, and meet legal or accounting obligations.",
-      "Confirm any additional uses, such as analytics or marketing, before adding them to this notice.",
+      "We use your information strictly for legitimate business and operational purposes:",
+    ],
+    bullets: [
+      "Reviewing, quoting, scheduling, and fulfilling your service bookings and product orders.",
+      "Assigning vetted field staff and coordinating on-site arrival or product delivery.",
+      "Processing online payments and refunds through Paystack.",
+      "Sending booking confirmations, payment receipts, schedule updates, and reminders via email or WhatsApp.",
+      "Responding to customer enquiries, maintaining security, preventing fraud, and meeting Nigerian tax and accounting obligations.",
     ],
   },
   {
     id: "sharing",
-    title: "When information may be shared",
+    title: "When information is shared",
     paragraphs: [
-      "Information may be shared with staff and service providers who need it to operate the website or handle your request. This may include providers used for hosting, payment processing, email, messaging, or delivery coordination.",
-      "Add the names of relevant providers, their roles, and any international-transfer details after confirming the current configuration: [insert verified provider and transfer information].",
-      "We may also disclose information where required by law or where necessary to protect people, rights, or the security of our services.",
+      "We never sell or rent your personal data. Information is shared only with:",
+    ],
+    bullets: [
+      "Assigned Broomz Helpers staff who need your contact, address, and job details to carry out your booking or delivery.",
+      "Paystack, our payment processor, to securely initialize, verify, and refund online payments.",
+      "Essential infrastructure providers (such as cloud hosting, file storage, and email/messaging delivery services) bound by confidentiality and security obligations.",
+      "Law enforcement or regulatory authorities where required by Nigerian law or necessary to protect safety, rights, or property.",
     ],
   },
   {
     id: "payments",
-    title: "Payments",
+    title: "Online payments",
     paragraphs: [
-      "Online payments may be handled by a third-party payment provider. Review the provider’s privacy notice for its handling of payment information. Confirm what payment details Broomz Empire Limited receives or retains before publication.",
+      "Online payments are processed securely by Paystack. When you proceed to checkout, Paystack collects and processes your card or bank details directly under its own privacy and security standards (PCI-DSS). Broomz Empire Limited receives only the payment reference, amount, status, and authorization metadata needed to confirm your booking or order.",
     ],
   },
   {
     id: "cookies",
-    title: "Cookies and device storage",
+    title: "Cookies and browser storage",
     paragraphs: [
-      "The website may use essential cookies or browser storage to support sign-in, security, and website functionality. Confirm the exact cookies, storage items, purposes, and durations used by the deployed site: [insert verified cookie and storage details].",
+      "Our website uses essential HTTP cookies to keep you signed in securely, refresh your session, and protect against unauthorized access. We do not use third-party advertising trackers or sell browsing profiles.",
     ],
   },
   {
     id: "retention-security",
-    title: "Retention and security",
+    title: "Data retention and security",
     paragraphs: [
-      "We keep information for as long as needed for the purposes described in this notice, subject to legal, accounting, and operational requirements. Add the approved retention periods or criteria here: [insert retention schedule].",
-      "Reasonable safeguards are used to protect information, but no online service can guarantee absolute security.",
+      "We retain account, booking, order, and payment records for as long as your account is active or as required for operational, warranty, tax, and accounting purposes under Nigerian law.",
+      "Passwords are protected using strong cryptographic hashing, sessions use signed tokens, and all data in transit is encrypted over HTTPS. While no online system can guarantee absolute security, we apply industry-standard safeguards to protect your information.",
     ],
   },
   {
-    id: "your-choices",
-    title: "Your choices and requests",
+    id: "your-rights",
+    title: "Your rights under Nigerian law",
     paragraphs: [
-      "Depending on the laws that apply, you may be able to request access to, correction of, or deletion of personal information, or object to certain uses. Contact us using [insert approved privacy contact email] to make a request.",
-      "Add the applicable privacy rights, response process, and supervisory authority details after legal review: [insert jurisdiction-specific information].",
+      "In accordance with the Nigeria Data Protection Act (NDPA), you have the right to request access to the personal information we hold about you, ask for inaccurate details to be corrected, request deletion of your account where no legal retention obligation applies, or withdraw consent for optional communications.",
+      "To exercise any of these rights, please contact us through our Contact page or call 09073158159.",
     ],
   },
   {
     id: "changes",
-    title: "Changes to this notice",
+    title: "Updates to this notice",
     paragraphs: [
-      "We may update this notice when our practices or legal requirements change. The effective date at the top of the published notice should be updated when a new version is approved.",
+      "We may update this Privacy Notice from time to time to reflect changes in our services or legal requirements. Any updates will be published on this page with an updated effective date.",
     ],
   },
 ];
@@ -92,7 +103,7 @@ export default function PrivacyPage() {
   return (
     <LegalDocument
       title="Privacy Notice"
-      summary="A draft overview of information used when you visit, contact us, or request our services."
+      summary="How Broomz Helpers (Broomz Empire Limited) collects, uses, and protects your personal information."
       sections={sections}
     />
   );

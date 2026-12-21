@@ -46,10 +46,6 @@ export function LegalDocument({
           </nav>
         </aside>
         <article className="min-w-0 max-w-3xl">
-          <p className="mb-10 border-l-4 border-gold bg-white p-4 text-sm text-muted">
-            This is an editable draft, not a final legal policy. Replace the
-            bracketed items and have the text reviewed before publishing.
-          </p>
           <div className="space-y-10">
             {sections.map((section, index) => (
               <section
