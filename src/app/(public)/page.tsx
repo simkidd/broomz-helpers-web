@@ -49,9 +49,6 @@ export default async function HomePage() {
               className="h-full w-full"
               icon={<ShieldCheck className="size-24" />}
             />
-            <div className="absolute bottom-6 left-6 border-2 border-line bg-gold px-5 py-4 text-navy brutal-shadow">
-              <p className="text-sm font-black">Available nationwide</p>
-            </div>
           </div>
         </div>
       </section>
