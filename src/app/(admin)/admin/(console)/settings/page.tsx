@@ -16,7 +16,7 @@ import { phoneSchema } from '@/lib/schemas';
 
 interface Settings {
   businessName: string; brandName: string; tagline: string; phones: string[]; instagramHandle: string | null; tiktokHandle: string | null; contactEmail: string | null; address: string | null;
-  whatsappNumber: string | null; timezone: string; defaultSlotMinutes: number; defaultBufferMinutes: number; minNoticeHours: number; maxAdvanceDays: number; reminderHoursBefore: number;
+  whatsappNumber: string | null; bankName: string | null; bankAccountName: string | null; bankAccountNumber: string | null; timezone: string; defaultSlotMinutes: number; defaultBufferMinutes: number; minNoticeHours: number; maxAdvanceDays: number; reminderHoursBefore: number;
 }
 interface Blocked { id: string; scope: string; date: string; startTime: string | null; endTime: string | null; reason: string | null; isHoliday: boolean }
 
@@ -30,7 +30,7 @@ export default function SettingsPage() {
   if (q.data && seeded !== q.data) {
     const s = q.data;
     setSeeded(s);
-    setF({ businessName: s.businessName, brandName: s.brandName, tagline: s.tagline, phones: s.phones.join(', '), instagramHandle: s.instagramHandle ?? '', tiktokHandle: s.tiktokHandle ?? '', contactEmail: s.contactEmail ?? '', address: s.address ?? '', whatsappNumber: s.whatsappNumber ?? '', defaultSlotMinutes: String(s.defaultSlotMinutes), defaultBufferMinutes: String(s.defaultBufferMinutes), minNoticeHours: String(s.minNoticeHours), maxAdvanceDays: String(s.maxAdvanceDays), reminderHoursBefore: String(s.reminderHoursBefore) });
+    setF({ businessName: s.businessName, brandName: s.brandName, tagline: s.tagline, phones: s.phones.join(', '), instagramHandle: s.instagramHandle ?? '', tiktokHandle: s.tiktokHandle ?? '', contactEmail: s.contactEmail ?? '', address: s.address ?? '', whatsappNumber: s.whatsappNumber ?? '', bankName: s.bankName ?? '', bankAccountName: s.bankAccountName ?? '', bankAccountNumber: s.bankAccountNumber ?? '', defaultSlotMinutes: String(s.defaultSlotMinutes), defaultBufferMinutes: String(s.defaultBufferMinutes), minNoticeHours: String(s.minNoticeHours), maxAdvanceDays: String(s.maxAdvanceDays), reminderHoursBefore: String(s.reminderHoursBefore) });
   }
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
   const [err, setErr] = useState<Record<string, string>>({});
@@ -47,6 +47,7 @@ export default function SettingsPage() {
     save.mutate({
       businessName: f.businessName, brandName: f.brandName, tagline: f.tagline, phones,
       instagramHandle: f.instagramHandle || null, tiktokHandle: f.tiktokHandle || null, contactEmail: f.contactEmail || null, address: f.address || null, whatsappNumber: f.whatsappNumber || null,
+      bankName: f.bankName || null, bankAccountName: f.bankAccountName || null, bankAccountNumber: f.bankAccountNumber || null,
       defaultSlotMinutes: n('defaultSlotMinutes'), defaultBufferMinutes: n('defaultBufferMinutes'), minNoticeHours: n('minNoticeHours'), maxAdvanceDays: n('maxAdvanceDays'), reminderHoursBefore: n('reminderHoursBefore'),
     });
   };
@@ -77,6 +78,13 @@ export default function SettingsPage() {
             {text('contactEmail', 'Contact email', { help: 'Leave empty until the business has a confirmed email — it is shown on the website once set.', type: 'email' })}
             {text('address', 'Business address', { help: 'Leave empty until confirmed.' })}
             {text('whatsappNumber', 'WhatsApp number', { help: 'Set ONLY once confirmed WhatsApp-enabled. Until then the website shows a “Call us” button instead.', className: 'sm:col-span-2' })}
+          </div>
+        </section>
+        <section className="space-y-4 border border-line bg-white p-6">
+          <h2 className="text-xl">Store bank transfer details</h2>
+          <p className="text-sm text-muted">Shown to customers who choose Bank Transfer at store checkout.</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {text('bankName', 'Bank name')}{text('bankAccountName', 'Account name')}{text('bankAccountNumber', 'Account number')}
           </div>
         </section>
         <section className="space-y-4 border border-line bg-white p-6">

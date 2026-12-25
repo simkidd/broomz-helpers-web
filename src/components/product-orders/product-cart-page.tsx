@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Minus, Package, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { Button, EmptyState, ErrorState, Spinner } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Photo, Spinner } from "@/components/ui";
 import { productsApi } from "@/lib/api/modules/products.api";
 import { formatKobo } from "@/lib/format";
 import { useProductCartStore } from "@/stores/product-cart.store";
@@ -62,32 +62,59 @@ export function ProductCartPage() {
 
   return (
     <div className="container-x py-10 lg:py-14">
-      <header className="mb-8 border-b-2 border-line pb-6">
-        <p className="text-sm font-black">Your selection</p>
-        <h1 className="mt-3 text-5xl leading-[0.9] sm:text-6xl">
-          Shopping cart.
-        </h1>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-line pb-6">
+        <div>
+          <p className="text-xs font-black uppercase tracking-wider text-gold-dark">
+            Broomz Store
+          </p>
+          <h1 className="mt-2 text-4xl leading-[0.95] sm:text-5xl">
+            Your shopping cart
+          </h1>
+        </div>
+        <Link
+          href="/products"
+          className="text-sm font-semibold text-navy underline hover:text-gold-dark"
+        >
+          ← Continue shopping
+        </Link>
       </header>
       {items.length === 0 ? (
         <div className="max-w-3xl">
           <EmptyState
             title="Your cart is empty"
-            message="Browse products and add the items you want to order."
+            message="Browse the store and add the items you want to order."
             action={
               <Button href="/products" variant="gold">
-                Browse products
+                <ShoppingBag className="size-4" aria-hidden />
+                Browse store
               </Button>
             }
           />
         </div>
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <ul className="divide-y divide-line border-y border-line bg-white">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <ul className="divide-y divide-line border-2 border-line bg-white brutal-shadow-sm">
             {lines.map(({ item, product }) => (
               <li
                 key={item.productId}
-                className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                className="grid gap-4 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
               >
+                <Link
+                  href={product ? `/products/${product.slug}` : "/products"}
+                  className="shrink-0"
+                >
+                  <Photo
+                    src={product?.images[0]?.url}
+                    alt={product?.images[0]?.altText ?? product?.name ?? "Product"}
+                    className={`size-20 border-2 border-line bg-paper ${
+                      product && product.stockQuantity < product.minOrderQuantity
+                        ? "grayscale opacity-60"
+                        : ""
+                    }`}
+                    sizes="80px"
+                    icon={<Package className="size-7" strokeWidth={1.3} />}
+                  />
+                </Link>
                 <div className="min-w-0">
                   {product ? (
                     <>
@@ -171,13 +198,19 @@ export function ProductCartPage() {
               </li>
             ))}
           </ul>
-          <aside className="h-fit border-2 border-line bg-paper p-5">
-            <h2 className="text-xl font-semibold">Order summary</h2>
+          <aside className="h-fit border-2 border-line bg-white p-6 brutal-shadow-sm">
+            <h2 className="text-xl font-black">Order summary</h2>
             {allPriced ? (
-              <p className="mt-4 flex justify-between border-t border-line pt-4 font-semibold">
-                <span>Total</span>
-                <span>{formatKobo(orderTotal)}</span>
-              </p>
+              <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+                <p className="flex justify-between">
+                  <span className="text-muted">Items subtotal</span>
+                  <strong className="text-navy">{formatKobo(orderTotal)}</strong>
+                </p>
+                <p className="text-xs text-muted">
+                  Shipping price and preferred delivery date are selected at
+                  checkout.
+                </p>
+              </div>
             ) : (
               <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
                 Your selection includes a quote-only product. We’ll confirm
@@ -191,7 +224,8 @@ export function ProductCartPage() {
               disabled={unavailable}
               onClick={() => router.push("/product-orders/new?mode=cart")}
             >
-              {allPriced ? "Continue to checkout" : "Request a quote"}
+              {allPriced ? "Proceed to checkout" : "Request a quote"}
+              <ArrowRight className="size-4" aria-hidden />
             </Button>
             {unavailable && (
               <p role="status" className="mt-3 text-sm text-red-700">

@@ -98,6 +98,22 @@
   .brutal-shadow-sm {
     box-shadow: 3px 3px 0 var(--color-navy);
   }
+  .store-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+  .store-pattern::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/images/broomz-empire-monogram.png");
+    background-repeat: repeat;
+    background-size: 112px 112px;
+    opacity: 0.045;
+    filter: grayscale(100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

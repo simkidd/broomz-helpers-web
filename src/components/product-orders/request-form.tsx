@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Minus, Plus } from "lucide-react";
+import { Building2, Check, CheckCircle2, Copy, CreditCard, Minus, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import {
   Button,
   EmptyState,
@@ -16,12 +17,41 @@ import {
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
 import { productsApi } from "@/lib/api/modules/products.api";
 import type {
+  BankAccount,
   Product,
   ProductOrder,
   ProductOrderCheckoutResponse,
+  ShippingOption,
 } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
 import { useProductCartStore } from "@/stores/product-cart.store";
+
+const FALLBACK_SHIPPING_OPTIONS: ShippingOption[] = [
+  {
+    id: "STANDARD",
+    label: "Standard delivery",
+    description: "Delivered within 2–3 business days",
+    priceKobo: 250_000,
+  },
+  {
+    id: "EXPRESS",
+    label: "Express delivery",
+    description: "Next business day delivery",
+    priceKobo: 500_000,
+  },
+  {
+    id: "SAME_DAY",
+    label: "Same-day Lagos dispatch",
+    description: "For orders placed before 2:00 PM within Lagos",
+    priceKobo: 750_000,
+  },
+  {
+    id: "PICKUP",
+    label: "Office pickup",
+    description: "Collect your order directly from our office",
+    priceKobo: 0,
+  },
+];
 
 type ContactDetails = {
   contactName: string;
@@ -30,6 +60,9 @@ type ContactDetails = {
   deliveryAddress: string;
   deliveryCity: string;
   deliveryState: string;
+  deliveryDate: string;
+  shippingOption: string;
+  paymentMethod: "PAYSTACK" | "BANK_TRANSFER";
   deliveryNotes: string;
   customerNotes: string;
 };
@@ -48,6 +81,11 @@ export function ProductOrderRequestForm() {
     queryKey: ["products-for-order"],
     queryFn: () => productsApi.list({ limit: 100 }),
   });
+  const shippingQuery = useQuery({
+    queryKey: ["product-order-shipping-options"],
+    queryFn: () => productOrdersApi.shippingOptions(),
+  });
+  const shippingOptions = shippingQuery.data ?? FALLBACK_SHIPPING_OPTIONS;
   const [quantities, setQuantities] = useState<Record<string, number> | null>(
     null,
   );
@@ -58,10 +96,41 @@ export function ProductOrderRequestForm() {
     deliveryAddress: "",
     deliveryCity: "",
     deliveryState: "",
+    deliveryDate: "",
+    shippingOption: "STANDARD",
+    paymentMethod: "PAYSTACK",
     deliveryNotes: "",
     customerNotes: "",
   });
   const [result, setResult] = useState<ProductOrder | null>(null);
+  const [bankTransferResult, setBankTransferResult] = useState<{
+    order: ProductOrder;
+    bankAccount: BankAccount | null;
+  } | null>(null);
+  const [transferConfirmed, setTransferConfirmed] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+
+  const confirmTransfer = useMutation({
+    mutationFn: (reference: string) =>
+      productOrdersApi.confirmTransfer({
+        reference,
+        contact: contact.contactPhone || contact.contactEmail,
+      }),
+    onSuccess: (updated) => {
+      setBankTransferResult((prev) =>
+        prev ? { ...prev, order: updated } : prev,
+      );
+      setTransferConfirmed(true);
+      toast.success("Transfer confirmation submitted. We’re verifying it.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not confirm transfer right now.",
+      );
+    },
+  });
 
   const preselectedProduct = products.data?.data.find(
     (item) =>
@@ -132,6 +201,11 @@ export function ProductOrderRequestForm() {
       total + (product.priceKobo ?? 0) * (selectedQuantities[product.id] ?? 0),
     0,
   );
+  const selectedShipping =
+    shippingOptions.find((option) => option.id === contact.shippingOption) ??
+    shippingOptions[0];
+  const orderGrandTotalKobo = selectedTotalKobo + selectedShipping.priceKobo;
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const submit = useMutation<
     ProductOrder | ProductOrderCheckoutResponse,
@@ -144,6 +218,9 @@ export function ProductOrderRequestForm() {
         contactEmail: contact.contactEmail || undefined,
         deliveryCity: contact.deliveryCity || undefined,
         deliveryState: contact.deliveryState || undefined,
+        deliveryDate: contact.deliveryDate || undefined,
+        shippingOption: contact.shippingOption || undefined,
+        paymentMethod: canCheckout ? contact.paymentMethod : undefined,
         deliveryNotes: contact.deliveryNotes || undefined,
         customerNotes: contact.customerNotes || undefined,
         items: Object.entries(selectedQuantities)
@@ -155,9 +232,16 @@ export function ProductOrderRequestForm() {
         : productOrdersApi.create(body);
     },
     onSuccess: (response) => {
-      if ("authorizationUrl" in response) {
+      if ("order" in response) {
         if (isCartCheckout) clearCart();
-        window.location.assign(response.authorizationUrl);
+        if (response.authorizationUrl) {
+          window.location.assign(response.authorizationUrl);
+          return;
+        }
+        setBankTransferResult({
+          order: response.order,
+          bankAccount: response.bankAccount ?? null,
+        });
         return;
       }
       if (isCartCheckout) clearCart();
@@ -167,6 +251,137 @@ export function ProductOrderRequestForm() {
 
   if (isCartCheckout && !cartHydrated)
     return <Spinner label="Restoring your cart" />;
+  if (bankTransferResult) {
+    const { order, bankAccount } = bankTransferResult;
+    if (transferConfirmed) {
+      return (
+        <section className="border-2 border-line bg-white p-6 brutal-shadow-sm sm:p-8">
+          <CheckCircle2 className="size-10 text-emerald-700" aria-hidden />
+          <p className="eyebrow mt-3">Transfer submitted</p>
+          <h2 className="mt-2 text-3xl">We’re verifying your payment</h2>
+          <p className="mt-3 text-sm text-muted">
+            Thank you! Our team has been notified of your bank transfer for
+            order <strong className="font-mono text-navy">{order.reference}</strong>{" "}
+            ({formatKobo(order.quotedAmountKobo)}). Once confirmed, we’ll
+            process your delivery.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button
+              href={`/product-orders/track?reference=${encodeURIComponent(order.reference)}`}
+              variant="gold"
+            >
+              Track this order
+            </Button>
+            <Button href="/products" variant="outline">
+              Continue shopping
+            </Button>
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section className="border-2 border-line bg-white p-6 brutal-shadow-sm sm:p-8">
+        <p className="eyebrow">Order placed · Bank transfer</p>
+        <h2 className="mt-2 text-3xl">Complete your bank transfer</h2>
+        <p className="mt-3 text-sm text-muted">
+          Your stock has been reserved. Transfer the exact amount below and use
+          your order reference as the payment narration, then click{" "}
+          <strong className="text-navy">I have made this transfer</strong>.
+        </p>
+
+        <div className="mt-6 grid gap-4 border-2 border-navy bg-paper p-5 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase text-muted">
+              Order reference (narration)
+            </p>
+            <p className="mt-1 font-mono text-xl font-black text-navy">
+              {order.reference}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase text-muted">
+              Amount to transfer
+            </p>
+            <p className="mt-1 font-serif text-2xl font-black text-navy">
+              {formatKobo(order.quotedAmountKobo)}
+            </p>
+          </div>
+        </div>
+
+        {bankAccount ? (
+          <div className="mt-6 space-y-3 border-2 border-line bg-white p-5">
+            <h3 className="text-base font-black text-navy">
+              Transfer destination
+            </h3>
+            <dl className="grid gap-3 text-sm sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-muted">Bank name</dt>
+                <dd className="font-semibold text-navy">{bankAccount.bankName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Account name</dt>
+                <dd className="font-semibold text-navy">
+                  {bankAccount.accountName}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Account number</dt>
+                <dd className="flex items-center gap-2 font-mono font-bold text-navy">
+                  <span>{bankAccount.accountNumber}</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(
+                        bankAccount.accountNumber,
+                      );
+                      setCopiedAccount(true);
+                      toast.success("Account number copied");
+                      setTimeout(() => setCopiedAccount(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 border border-navy px-2 py-0.5 text-xs hover:bg-paper"
+                  >
+                    {copiedAccount ? (
+                      <Check className="size-3.5" aria-hidden />
+                    ) : (
+                      <Copy className="size-3.5" aria-hidden />
+                    )}
+                    Copy
+                  </button>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        ) : (
+          <p className="mt-6 border-l-4 border-gold bg-paper p-4 text-sm text-muted">
+            Our team will send you the bank transfer account details shortly via
+            phone/email. Quote reference{" "}
+            <strong className="font-mono text-navy">{order.reference}</strong>.
+          </p>
+        )}
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            type="button"
+            variant="gold"
+            loading={confirmTransfer.isPending}
+            onClick={() => confirmTransfer.mutate(order.reference)}
+          >
+            I have made this transfer
+          </Button>
+          <Button
+            href={`/product-orders/track?reference=${encodeURIComponent(order.reference)}`}
+            variant="outline"
+          >
+            Track this order
+          </Button>
+          <Button href="/products" variant="ghost">
+            Continue shopping
+          </Button>
+        </div>
+      </section>
+    );
+  }
   if (result) {
     return (
       <section className="border-2 border-line bg-white p-6 sm:p-8">
@@ -341,10 +556,24 @@ export function ProductOrderRequestForm() {
               })}
             </ul>
             {canCheckout && (
-              <p className="mt-4 flex justify-between border-b border-line pb-4 font-semibold">
-                <span>Order total</span>
-                <span>{formatKobo(selectedTotalKobo)}</span>
-              </p>
+              <div className="mt-4 space-y-2 border-b border-line pb-4 text-sm">
+                <p className="flex justify-between text-muted">
+                  <span>Items subtotal</span>
+                  <span>{formatKobo(selectedTotalKobo)}</span>
+                </p>
+                <p className="flex justify-between text-muted">
+                  <span>Shipping ({selectedShipping.label})</span>
+                  <span>
+                    {selectedShipping.priceKobo === 0
+                      ? "Free"
+                      : formatKobo(selectedShipping.priceKobo)}
+                  </span>
+                </p>
+                <p className="flex justify-between border-t border-line pt-2 text-base font-semibold text-navy">
+                  <span>Order total</span>
+                  <span>{formatKobo(orderGrandTotalKobo)}</span>
+                </p>
+              </div>
             )}
             {includesQuoteOnlyProduct && (
               <p className="mt-4 text-sm text-muted">
@@ -392,7 +621,11 @@ export function ProductOrderRequestForm() {
           disabled={!canSubmit}
           className="w-full"
         >
-          {canCheckout ? "Continue to secure payment" : "Request a quote"}
+          {!canCheckout
+            ? "Request a quote"
+            : contact.paymentMethod === "BANK_TRANSFER"
+              ? "Place order for bank transfer"
+              : "Pay with Paystack"}
         </Button>
       </div>
 
@@ -428,15 +661,19 @@ export function ProductOrderRequestForm() {
             )}
           </Field>
           <Field
-            label={canCheckout ? "Email address" : "Email (optional)"}
-            required={canCheckout}
+            label={
+              canCheckout && contact.paymentMethod === "PAYSTACK"
+                ? "Email address"
+                : "Email (optional)"
+            }
+            required={canCheckout && contact.paymentMethod === "PAYSTACK"}
             className="sm:col-span-2"
           >
             {(props) => (
               <Input
                 type="email"
                 autoComplete="email"
-                required={canCheckout}
+                required={canCheckout && contact.paymentMethod === "PAYSTACK"}
                 value={contact.contactEmail}
                 onChange={(event) =>
                   updateContact("contactEmail", event.target.value)
@@ -480,6 +717,130 @@ export function ProductOrderRequestForm() {
               />
             )}
           </Field>
+          <Field
+            label="Preferred delivery date"
+            help="Optional — choose when you’d like to receive your order."
+            className="sm:col-span-2"
+          >
+            {(props) => (
+              <Input
+                type="date"
+                min={todayIso}
+                value={contact.deliveryDate}
+                onChange={(event) =>
+                  updateContact("deliveryDate", event.target.value)
+                }
+                {...props}
+              />
+            )}
+          </Field>
+          <div className="sm:col-span-2">
+            <p className="mb-2 text-sm font-semibold text-navy">
+              Select shipping option
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {shippingOptions.map((option) => {
+                const active = contact.shippingOption === option.id;
+                return (
+                  <label
+                    key={option.id}
+                    className={`flex cursor-pointer items-start justify-between gap-3 border-2 p-3 text-sm transition-colors ${
+                      active
+                        ? "border-navy bg-gold/15 brutal-shadow-sm"
+                        : "border-line bg-white hover:bg-paper"
+                    }`}
+                  >
+                    <span className="flex items-start gap-2.5">
+                      <input
+                        type="radio"
+                        name="shippingOption"
+                        value={option.id}
+                        checked={active}
+                        onChange={() =>
+                          updateContact("shippingOption", option.id)
+                        }
+                        className="mt-1 accent-[#071B3B]"
+                      />
+                      <span>
+                        <span className="block font-bold text-navy">
+                          {option.label}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {option.description}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-bold text-navy">
+                      {option.priceKobo === 0
+                        ? "Free"
+                        : formatKobo(option.priceKobo)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+          {canCheckout && (
+            <div className="sm:col-span-2">
+              <p className="mb-2 text-sm font-semibold text-navy">
+                Payment method
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label
+                  className={`flex cursor-pointer items-start gap-3 border-2 p-3 text-sm transition-colors ${
+                    contact.paymentMethod === "PAYSTACK"
+                      ? "border-navy bg-gold/15 brutal-shadow-sm"
+                      : "border-line bg-white hover:bg-paper"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="PAYSTACK"
+                    checked={contact.paymentMethod === "PAYSTACK"}
+                    onChange={() => updateContact("paymentMethod", "PAYSTACK")}
+                    className="mt-1 accent-[#071B3B]"
+                  />
+                  <span>
+                    <span className="flex items-center gap-1.5 font-bold text-navy">
+                      <CreditCard className="size-4" aria-hidden />
+                      Paystack
+                    </span>
+                    <span className="block text-xs text-muted">
+                      Instant checkout with card, transfer, or USSD
+                    </span>
+                  </span>
+                </label>
+                <label
+                  className={`flex cursor-pointer items-start gap-3 border-2 p-3 text-sm transition-colors ${
+                    contact.paymentMethod === "BANK_TRANSFER"
+                      ? "border-navy bg-gold/15 brutal-shadow-sm"
+                      : "border-line bg-white hover:bg-paper"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="BANK_TRANSFER"
+                    checked={contact.paymentMethod === "BANK_TRANSFER"}
+                    onChange={() =>
+                      updateContact("paymentMethod", "BANK_TRANSFER")
+                    }
+                    className="mt-1 accent-[#071B3B]"
+                  />
+                  <span>
+                    <span className="flex items-center gap-1.5 font-bold text-navy">
+                      <Building2 className="size-4" aria-hidden />
+                      Bank transfer
+                    </span>
+                    <span className="block text-xs text-muted">
+                      Transfer directly to our company bank account
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          )}
           <Field
             label="Delivery instructions (optional)"
             className="sm:col-span-2"

@@ -7,9 +7,11 @@ import { Button, ErrorState, Skeleton, StatusBadge } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
 import {
+  fmtDate,
   fmtDateTime,
   formatKobo,
   productOrderStatusLabel,
+  titleCase,
 } from "@/lib/format";
 
 function ProductOrderDetail({ reference }: { reference: string }) {
@@ -86,6 +88,18 @@ function ProductOrderDetail({ reference }: { reference: string }) {
                 </li>
               ))}
             </ul>
+            {order.data!.shippingOption && (
+              <p className="mt-3 flex justify-between gap-4 text-sm text-muted">
+                <span>
+                  Shipping ({titleCase(order.data!.shippingOption.replaceAll("_", " "))})
+                </span>
+                <span>
+                  {order.data!.shippingKobo === 0
+                    ? "Free"
+                    : formatKobo(order.data!.shippingKobo)}
+                </span>
+              </p>
+            )}
             <p className="mt-4 flex justify-between gap-4">
               <span className="font-semibold">
                 {order.data!.paymentStatus ? "Order total" : "Final quote"}
@@ -105,6 +119,11 @@ function ProductOrderDetail({ reference }: { reference: string }) {
                   .map((part) => `, ${part}`)
                   .join("")}
               </p>
+              {order.data!.deliveryDate && (
+                <p className="mt-2 text-sm text-muted">
+                  Preferred delivery date: {fmtDate(order.data!.deliveryDate)}
+                </p>
+              )}
               {order.data!.deliveryNotes && (
                 <p className="mt-2 text-sm text-muted">
                   Note: {order.data!.deliveryNotes}
@@ -113,9 +132,12 @@ function ProductOrderDetail({ reference }: { reference: string }) {
             </div>
             {order.data!.paymentStatus ? (
               <p className="mt-2 text-sm text-muted">
-                Payment: {order.data!.paymentStatus === "SUCCESS"
+                Payment:{" "}
+                {order.data!.paymentStatus === "SUCCESS"
                   ? "received"
-                  : order.data!.paymentStatus.toLowerCase()}
+                  : titleCase(order.data!.paymentStatus.replaceAll("_", " "))}
+                {order.data!.amountRefundedKobo > 0 &&
+                  ` · Refunded ${formatKobo(order.data!.amountRefundedKobo)}`}
               </p>
             ) : (
               <p className="mt-6 border-t border-line pt-4 text-sm text-muted">

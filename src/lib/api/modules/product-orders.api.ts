@@ -5,6 +5,7 @@ import type {
   ProductOrder,
   ProductOrderCheckoutResponse,
   ProductOrderStatus,
+  ShippingOption,
 } from "../types";
 
 export interface CreateProductOrderInput {
@@ -14,6 +15,9 @@ export interface CreateProductOrderInput {
   deliveryAddress: string;
   deliveryCity?: string;
   deliveryState?: string;
+  deliveryDate?: string;
+  shippingOption?: string;
+  paymentMethod?: "PAYSTACK" | "BANK_TRANSFER";
   deliveryNotes?: string;
   customerNotes?: string;
   items: { productId: string; quantity: number }[];
@@ -31,12 +35,16 @@ export interface UpdateProductOrderInput {
 }
 
 export const productOrdersApi = {
+  shippingOptions: () =>
+    api.get<ShippingOption[]>("/product-orders/shipping-options"),
   create: (body: CreateProductOrderInput) =>
     api.post<ProductOrder>("/product-orders", body),
   checkout: (body: CreateProductOrderInput) =>
     api.post<ProductOrderCheckoutResponse>("/product-orders/checkout", body),
   lookup: (body: LookupProductOrderInput) =>
     api.post<ProductOrder>("/product-orders/lookup", body),
+  confirmTransfer: (body: LookupProductOrderInput) =>
+    api.post<ProductOrder>("/product-orders/confirm-transfer", body),
   myList: (params?: { page?: number; limit?: number; status?: ProductOrderStatus }) =>
     api.get<Paginated<ProductOrder>>("/product-orders/my", params),
   myGet: (reference: string) =>

@@ -9,14 +9,12 @@ import {
   Phone,
   X,
   ArrowRight,
-  ShoppingCart,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
 import { BRAND } from "@/lib/env";
 import { cn, telHref } from "@/lib/format";
 import { useUser } from "@/hooks/use-user";
-import { useProductCartStore } from "@/stores/product-cart.store";
 
 export interface NavCategory {
   name: string;
@@ -68,37 +66,6 @@ export function EmpireLogo({ className }: { className?: string }) {
   );
 }
 
-function CartNavLink({ mobile = false }: { mobile?: boolean }) {
-  const count = useProductCartStore((state) =>
-    state.items.reduce((total, item) => total + item.quantity, 0),
-  );
-  const pathname = usePathname();
-
-  return (
-    <Link
-      href="/cart"
-      aria-current={pathname === "/cart" ? "page" : undefined}
-      aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-      className={
-        mobile
-          ? "flex min-h-20 items-center justify-between border-b-2 border-line py-4 text-xl font-black"
-          : "inline-flex items-center gap-2 px-2 py-2 text-sm font-medium text-navy hover:text-gold-dark"
-      }
-    >
-      <span className="flex items-center gap-2">
-        <ShoppingCart className="size-5" aria-hidden />
-        {mobile ? `05  Cart (${count})` : "Cart"}
-      </span>
-      {!mobile && (
-        <span className="min-w-6 border border-navy px-1 text-center text-xs tabular-nums">
-          {count}
-        </span>
-      )}
-      {mobile && <ArrowRight className="size-5" aria-hidden />}
-    </Link>
-  );
-}
-
 export function SiteHeader({
   categories,
   phone,
@@ -128,10 +95,6 @@ export function SiteHeader({
       document.body.style.overflow = previousOverflow;
     };
   }, [open]);
-  useEffect(() => {
-    if (!useProductCartStore.persist.hasHydrated())
-      void useProductCartStore.persist.rehydrate();
-  }, []);
 
   const link = (href: string, label: string) => (
     <Link
@@ -192,11 +155,10 @@ export function SiteHeader({
               </div>
             )}
           </div>
-          {link("/products", "Products")}
+          {link("/products", "Shop")}
           {link("/contact", "Contact")}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
-          <CartNavLink />
           {status === "authenticated" && user ? (
             <Button
               href={user.role === "CUSTOMER" ? "/account" : "/admin"}
@@ -305,16 +267,15 @@ export function SiteHeader({
                 aria-current={pathname === "/products" ? "page" : undefined}
                 className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 text-xl font-black"
               >
-                <span>04&nbsp; Products</span>
+                <span>04&nbsp; Shop</span>
                 <ArrowRight className="size-5" />
               </Link>
-              <CartNavLink mobile />
               <Link
                 href="/contact"
                 aria-current={pathname === "/contact" ? "page" : undefined}
                 className="flex min-h-20 items-center justify-between py-4 text-xl font-black"
               >
-                <span>06&nbsp; Contact</span>
+                <span>05&nbsp; Contact</span>
                 <ArrowRight className="size-5" />
               </Link>
             </div>

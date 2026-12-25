@@ -79,6 +79,7 @@ export function BookingView({ booking, contact, onChanged }: { booking: PublicBo
             <Row k="Quotation" v={booking.quotedAmountKobo === null ? 'Pending review' : formatKobo(booking.quotedAmountKobo)} />
             {booking.depositRequiredKobo !== null && booking.quotedAmountKobo !== null && booking.depositRequiredKobo < booking.quotedAmountKobo && <Row k="Deposit required" v={formatKobo(booking.depositRequiredKobo)} />}
             <Row k="Paid" v={formatKobo(booking.amountPaidKobo)} />
+            {booking.amountRefundedKobo > 0 && <Row k="Refunded" v={formatKobo(booking.amountRefundedKobo)} />}
             {booking.balanceKobo !== null && <Row k="Balance" v={formatKobo(booking.balanceKobo)} strong />}
           </dl>
         </section>
@@ -100,7 +101,7 @@ export function BookingView({ booking, contact, onChanged }: { booking: PublicBo
           <h2 className="text-xl">Payments</h2>
           <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
             {booking.payments.filter((p) => p.status !== 'PENDING').map((p) => (
-              <li key={p.reference} className="flex flex-wrap items-center justify-between gap-2 py-3"><span>{titleCase(p.type)} · {formatKobo(p.amountKobo)}</span><span className="flex items-center gap-3 text-muted">{p.paidAt && fmtDateTime(p.paidAt)}<StatusBadge status={p.status} /></span></li>
+              <li key={p.reference} className="flex flex-wrap items-center justify-between gap-2 py-3"><span>{titleCase(p.type)} · {formatKobo(p.amountKobo)}{p.amountRefundedKobo > 0 ? ` · refunded ${formatKobo(p.amountRefundedKobo)}` : ''}</span><span className="flex items-center gap-3 text-muted">{p.paidAt && fmtDateTime(p.paidAt)}<StatusBadge status={p.status} /></span></li>
             ))}
           </ul>
         </section>

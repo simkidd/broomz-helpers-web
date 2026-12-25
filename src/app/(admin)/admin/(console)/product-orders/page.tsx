@@ -30,6 +30,7 @@ import type { AdminProductOrder, ProductOrderStatus } from "@/lib/api/types";
 import {
   formatKobo,
   formatNairaInput,
+  fmtDate,
   fmtDateTime,
   koboToNairaInput,
   nairaToKobo,
@@ -258,6 +259,25 @@ function OrderDetail({
         </p>
         <p className="mt-1 text-xs text-muted">
           {fmtDateTime(order.createdAt)}
+          {order.paymentMethod && (
+            <>
+              {" "}
+              · Method:{" "}
+              {order.paymentMethod === "BANK_TRANSFER"
+                ? "Bank transfer"
+                : "Paystack"}
+            </>
+          )}
+          {order.paymentStatus && (
+            <>
+              {" "}
+              · Payment:{" "}
+              {titleCase(order.paymentStatus.replaceAll("_", " "))}
+            </>
+          )}
+          {order.amountRefundedKobo > 0 && (
+            <> · Refunded: {formatKobo(order.amountRefundedKobo)}</>
+          )}
         </p>
       </div>
       <section>
@@ -288,6 +308,17 @@ function OrderDetail({
             .filter(Boolean)
             .join(", ")}
         </p>
+        {order.deliveryDate && (
+          <p className="mt-1 text-sm text-muted">
+            Preferred delivery date: {fmtDate(order.deliveryDate)}
+          </p>
+        )}
+        {order.shippingOption && (
+          <p className="mt-1 text-sm text-muted">
+            Shipping: {titleCase(order.shippingOption.replaceAll("_", " "))} (
+            {order.shippingKobo === 0 ? "Free" : formatKobo(order.shippingKobo)})
+          </p>
+        )}
         {order.deliveryNotes && (
           <p className="mt-1 whitespace-pre-line text-sm text-muted">
             {order.deliveryNotes}

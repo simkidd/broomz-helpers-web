@@ -21,7 +21,7 @@ export function SiteFooter({
   contact: Contact;
 }) {
   return (
-    <footer className="border-t-2 border-line bg-navy text-white/80">
+    <footer className="border-t-2 border-line bg-navy text-white/80 ">
       <div className="container-x grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-4">
           <EmpireLogo className="w-28! sm:w-32!" />
@@ -108,7 +108,8 @@ export function SiteFooter({
         <div className="container-x flex flex-col gap-4 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
             <p>
-              © {new Date().getFullYear()} {BRAND.business}. All rights reserved.
+              © {new Date().getFullYear()} {BRAND.business}. All rights
+              reserved.
             </p>
             <nav aria-label="Legal" className="flex gap-4">
               <Link href="/terms" className="hover:text-gold">

@@ -182,6 +182,7 @@ export interface Product {
   isActive: boolean;
   sortOrder: number;
   categoryId: string | null;
+  category?: { id: string; name: string; slug: string } | null;
   images: { id: string; url: string; altText: string | null }[];
 }
 
@@ -201,6 +202,13 @@ export interface ProductOrderItem {
   totalKobo: number | null;
 }
 
+export interface ShippingOption {
+  id: string;
+  label: string;
+  description: string;
+  priceKobo: number;
+}
+
 export interface ProductOrder {
   id: string;
   reference: string;
@@ -209,9 +217,14 @@ export interface ProductOrder {
   deliveryAddress: string | null;
   deliveryCity: string | null;
   deliveryState: string | null;
+  deliveryDate: string | null;
+  shippingOption: string | null;
+  shippingKobo: number;
+  paymentMethod?: "PAYSTACK" | "BANK_TRANSFER" | null;
   deliveryNotes: string | null;
   customerNotes: string | null;
   quotedAmountKobo: number | null;
+  amountRefundedKobo: number;
   paymentStatus: PaymentStatus | null;
   paymentExpiresAt: string | null;
   paymentUrl: string | null;
@@ -226,9 +239,17 @@ export interface AdminProductOrder extends ProductOrder {
   adminNotes: string | null;
 }
 
+export interface BankAccount {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+}
+
 export interface ProductOrderCheckoutResponse {
   order: ProductOrder;
-  authorizationUrl: string;
+  paymentMethod?: "PAYSTACK" | "BANK_TRANSFER";
+  authorizationUrl?: string;
+  bankAccount?: BankAccount | null;
 }
 
 export interface Slot {
@@ -265,6 +286,7 @@ export interface PublicSettings {
   timezone: string;
   minNoticeHours: number;
   maxAdvanceDays: number;
+  bankAccount?: BankAccount | null;
 }
 
 export interface PaymentOption {
@@ -298,6 +320,7 @@ export interface PublicBooking {
   quotedAmountKobo: number | null;
   depositRequiredKobo: number | null;
   amountPaidKobo: number;
+  amountRefundedKobo: number;
   balanceKobo: number | null;
   paymentOptions: PaymentOption[];
   rejectionReason: string | null;
@@ -310,6 +333,7 @@ export interface PublicBooking {
     type: PaymentType;
     status: PaymentStatus;
     amountKobo: number;
+    amountRefundedKobo: number;
     paidAt: string | null;
   }[];
   createdAt: string;

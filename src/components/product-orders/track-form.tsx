@@ -5,8 +5,10 @@ import { Button, Field, Input, StatusBadge } from "@/components/ui";
 import { productOrdersApi } from "@/lib/api/modules/product-orders.api";
 import {
   formatKobo,
+  fmtDate,
   fmtDateTime,
   productOrderStatusLabel,
+  titleCase,
 } from "@/lib/format";
 
 export function ProductOrderTrackForm({
@@ -99,6 +101,18 @@ export function ProductOrderTrackForm({
               </li>
             ))}
           </ul>
+          {lookup.data.shippingKobo > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              Shipping{lookup.data.shippingOption ? ` (${titleCase(lookup.data.shippingOption.replaceAll("_", " "))})` : ""}:{" "}
+              <strong className="text-navy">{formatKobo(lookup.data.shippingKobo)}</strong>
+            </p>
+          )}
+          {lookup.data.deliveryDate && (
+            <p className="mt-2 text-sm text-muted">
+              Preferred delivery date:{" "}
+              <strong className="text-navy">{fmtDate(lookup.data.deliveryDate)}</strong>
+            </p>
+          )}
           <p className="mt-4 text-sm">
             {lookup.data.paymentStatus ? "Order total:" : "Final quote:"}{" "}
             <strong>
@@ -109,9 +123,12 @@ export function ProductOrderTrackForm({
           </p>
           {lookup.data.paymentStatus && (
             <p className="mt-2 text-sm">
-              Payment: {lookup.data.paymentStatus === "SUCCESS"
+              Payment:{" "}
+              {lookup.data.paymentStatus === "SUCCESS"
                 ? "received"
-                : lookup.data.paymentStatus.toLowerCase()}
+                : titleCase(lookup.data.paymentStatus.replaceAll("_", " "))}
+              {lookup.data.amountRefundedKobo > 0 &&
+                ` · Refunded ${formatKobo(lookup.data.amountRefundedKobo)}`}
             </p>
           )}
           <p className="mt-3 text-sm text-muted">
