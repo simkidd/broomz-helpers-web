@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Check, MapPin, Phone, ShieldCheck, Star } from "lucide-react";
+import { ArrowRight, Check, Phone, ShieldCheck, Star } from "lucide-react";
 import { Button, ErrorState, Photo } from "@/components/ui";
 import { ServiceIcon } from "@/components/site/service-icon";
+import { WorkGallery } from "@/components/site/work-gallery";
 import { contactFrom } from "@/components/site/contact";
 import { serverGet, serverGetOrNull } from "@/lib/api/server";
 import type {
@@ -172,41 +173,15 @@ export default async function HomePage() {
           <div className="container-x py-12 lg:py-16">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="eyebrow">Our work</p>
+                <p className="eyebrow">Gallery</p>
                 <h2 className="mt-2 text-4xl sm:text-5xl">Recent jobs completed</h2>
               </div>
-              <Button href="/work" variant="outline">
-                View all jobs <ArrowRight className="size-4" />
+              <Button href="/gallery" variant="outline">
+                View gallery <ArrowRight className="size-4" />
               </Button>
             </div>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {recentJobs.map((job) => (
-                <article
-                  key={job.id}
-                  className="flex flex-col border-2 border-line bg-paper brutal-shadow-sm"
-                >
-                  <Photo
-                    src={job.imageUrl}
-                    alt={job.title}
-                    className="aspect-[4/3] w-full border-b-2 border-line"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                  />
-                  <div className="p-5">
-                    {(job.category?.name || job.serviceName) && (
-                      <span className="border border-navy bg-gold px-2 py-0.5 text-[11px] font-bold text-navy">
-                        {job.category?.name ?? job.serviceName}
-                      </span>
-                    )}
-                    <h3 className="mt-3 text-xl">{job.title}</h3>
-                    {job.location && (
-                      <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted">
-                        <MapPin className="size-3.5 text-navy" aria-hidden />
-                        {job.location}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
+            <div className="mt-8">
+              <WorkGallery items={recentJobs} />
             </div>
           </div>
         </section>

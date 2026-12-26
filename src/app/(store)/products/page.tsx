@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Package, ShoppingBag, SlidersHorizontal, Truck, X } from "lucide-react";
+import { ArrowRight, Package, SlidersHorizontal, Truck, X } from "lucide-react";
+import { PageHero } from "@/components/site/page-hero";
 import { Button, EmptyState, ErrorState, Photo } from "@/components/ui";
 import { ProductPurchaseActions } from "@/components/product-orders/product-purchase-actions";
 import { serverGet } from "@/lib/api/server";
@@ -62,32 +63,21 @@ export default async function ProductsPage({
 
   return (
     <>
-      <section className="border-b-2 border-line bg-navy text-white">
-        <div className="container-x grid gap-8 py-10 lg:grid-cols-12 lg:py-14">
-          <div className="lg:col-span-8">
-            <p className="inline-flex items-center gap-2 border border-gold bg-gold/15 px-3 py-1 text-xs font-black uppercase tracking-wider text-gold">
-              <ShoppingBag className="size-3.5" aria-hidden /> Broomz Helpers Store
-            </p>
-            <h1 className="mt-4 text-5xl leading-[0.9] text-white sm:text-6xl">
-              Shop cleaning essentials.
-            </h1>
-          </div>
-          <div className="flex flex-col justify-end gap-4 lg:col-span-4">
-            <p className="text-sm leading-relaxed text-white/80">
-              Pro-grade disinfectants, detergents, and facility supplies. Pay via
-              Paystack or direct bank transfer with flexible shipping.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button href="/cart" variant="gold" size="sm">
-                View cart <ArrowRight className="size-4" />
-              </Button>
-              <Button href="/product-orders/track" variant="light" size="sm">
-                <Truck className="size-4" /> Track order
-              </Button>
-            </div>
-          </div>
+      <PageHero
+        tone="navy"
+        eyebrow="Broomz Helpers Store"
+        title="Shop cleaning essentials."
+        description="Pro-grade disinfectants, detergents, and facility supplies. Pay via Paystack or direct bank transfer with flexible shipping."
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button href="/cart" variant="gold" size="sm">
+            View cart <ArrowRight className="size-4" />
+          </Button>
+          <Button href="/product-orders/track" variant="light" size="sm">
+            <Truck className="size-4" /> Track order
+          </Button>
         </div>
-      </section>
+      </PageHero>
 
       <div className="container-x py-8 lg:py-12">
         <div className="flex flex-wrap items-center justify-between gap-4 border-2 border-line bg-white p-4 brutal-shadow-sm">

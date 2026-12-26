@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/site/page-hero";
 import { ErrorState, Photo } from "@/components/ui";
 import { ServiceIcon } from "@/components/site/service-icon";
 import { serverGet } from "@/lib/api/server";
@@ -24,19 +25,12 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <section className="border-b-2 border-line bg-gold">
-        <div className="container-x grid items-end gap-8 py-12 lg:grid-cols-12 lg:py-16">
-          <div className="lg:col-span-8">
-            <p className="text-sm font-black">Service directory</p>
-            <h1 className="mt-4 text-6xl leading-[0.86] sm:text-7xl">
-              Choose the job. We’ll take it from here.
-            </h1>
-          </div>
-          <p className="max-w-md text-lg lg:col-span-4">
-            Browse the full range, open a service and send an accurate request.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        tone="gold"
+        eyebrow="Service directory"
+        title="Choose the job. We’ll take it from here."
+        description="Browse the full range, open a service and send an accurate request."
+      />
       <div className="container-x py-10 lg:py-14">
         {!services ? (
           <ErrorState title="We couldn’t load our services" />

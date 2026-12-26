@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/site/page-hero";
 
 export interface LegalSection {
   id: string;
@@ -18,15 +19,12 @@ export function LegalDocument({
 }) {
   return (
     <>
-      <section className="border-b-2 border-line bg-gold">
-        <div className="container-x py-12 lg:py-16">
-          <p className="text-sm font-bold">Draft for review</p>
-          <h1 className="mt-4 max-w-3xl text-5xl leading-tight sm:text-6xl">
-            {title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg">{summary}</p>
-        </div>
-      </section>
+      <PageHero
+        tone="gold"
+        eyebrow="Legal"
+        title={title}
+        description={summary}
+      />
       <div className="container-x grid gap-10 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 lg:py-14">
         <aside className="self-start border-2 border-line bg-white p-5 lg:sticky lg:top-24">
           <h2 className="text-lg">On this page</h2>

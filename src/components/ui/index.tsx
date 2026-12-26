@@ -470,12 +470,14 @@ export function Photo({
   className,
   icon,
   sizes = "100vw",
+  fit = "cover",
 }: {
   src?: string | null;
   alt: string;
   className?: string;
   icon?: ReactNode;
   sizes?: string;
+  fit?: "cover" | "contain";
 }) {
   const [failed, setFailed] = useFailed(src);
   if (!src || failed) {
@@ -502,7 +504,7 @@ export function Photo({
         unoptimized
         loading="lazy"
         onError={() => setFailed(true)}
-        className="object-cover"
+        className={fit === "contain" ? "object-contain" : "object-cover"}
       />
     </div>
   );

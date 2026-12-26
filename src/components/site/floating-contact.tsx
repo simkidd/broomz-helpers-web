@@ -21,7 +21,9 @@ export function FloatingContact({
   if (pathname.startsWith("/admin")) return null;
   const number = whatsapp ?? WHATSAPP_ENV;
   const base =
-    "fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-none border-2 border-navy brutal-shadow-sm px-4 py-3 text-sm font-black transition-[transform] duration-150 hover:-translate-x-px hover:-translate-y-px";
+    "group fixed bottom-5 right-5 z-30 flex items-center rounded-none border-2 border-navy brutal-shadow-sm p-3 text-sm font-black transition-all duration-150 hover:-translate-x-px hover:-translate-y-px";
+  const labelClass =
+    "hidden max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-200 sm:inline-block sm:group-hover:ml-2 sm:group-hover:max-w-36 sm:group-hover:opacity-100 sm:group-focus-visible:ml-2 sm:group-focus-visible:max-w-36 sm:group-focus-visible:opacity-100";
   if (number) {
     return (
       <a
@@ -34,8 +36,8 @@ export function FloatingContact({
         className={`${base} bg-[#1f9d55] text-white`}
         aria-label="Chat with us on WhatsApp"
       >
-        <MessageCircle className="size-5" aria-hidden />
-        <span className="hidden sm:inline">WhatsApp us</span>
+        <MessageCircle className="size-5 shrink-0" aria-hidden />
+        <span className={labelClass}>WhatsApp us</span>
       </a>
     );
   }
@@ -45,8 +47,8 @@ export function FloatingContact({
       className={`${base} bg-gold text-navy`}
       aria-label={`Call us on ${phone}`}
     >
-      <Phone className="size-5" aria-hidden />
-      <span className="hidden sm:inline">Call us</span>
+      <Phone className="size-5 shrink-0" aria-hidden />
+      <span className={labelClass}>Call us</span>
     </a>
   );
 }

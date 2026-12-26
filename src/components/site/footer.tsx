@@ -47,7 +47,7 @@ export function SiteFooter({
           <ul className="mt-4 space-y-2 text-sm">
             {[
               ["/about", "About"],
-              ["/work", "Our work"],
+              ["/gallery", "Gallery"],
               ["/booking", "Book a service"],
               ["/products", "Shop"],
               ["/contact", "Contact"],

@@ -113,7 +113,7 @@ const NAV: {
   },
   {
     href: "/admin/portfolio",
-    label: "Our work",
+    label: "Gallery",
     icon: ImageIcon,
     roles: MANAGEMENT_ROLES,
   },

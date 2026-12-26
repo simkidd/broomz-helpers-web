@@ -3,6 +3,7 @@ import { FaInstagram, FaTiktok } from "react-icons/fa6";
 import { Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 
+import { PageHero } from "@/components/site/page-hero";
 import { contactFrom, igUrl, ttUrl } from "@/components/site/contact";
 import { serverGet, serverGetOrNull } from "@/lib/api/server";
 import type { Category, PublicSettings } from "@/lib/api/types";
@@ -26,13 +27,17 @@ export default async function ContactPage({
   ]);
   const c = contactFrom(settings);
   return (
-    <div className="container-x grid gap-0 py-10 lg:grid-cols-12 lg:py-14">
-      <div className="border-2 border-line bg-navy p-6 text-white sm:p-8 lg:col-span-5 lg:border-r-0 lg:p-10">
-        <p className="text-sm font-black">Contact desk</p>
-        <h1 className="mt-4 max-w-[12ch] text-5xl leading-[0.9] !text-white sm:text-6xl">
-          Let’s talk about what you need.
-        </h1>
-        <div className="mt-10 space-y-8">
+    <>
+      <PageHero
+        tone="navy"
+        eyebrow="Contact desk"
+        title="Let’s talk about what you need."
+        description="Call our team directly, reach us on social media, or send a service enquiry below."
+      />
+      <div className="container-x grid gap-0 py-10 lg:grid-cols-12 lg:py-14">
+        <div className="border-2 border-line bg-navy p-6 text-white sm:p-8 lg:col-span-5 lg:border-r-0 lg:p-10">
+          <h2 className="text-2xl !text-white">Direct channels</h2>
+          <div className="mt-8 space-y-8">
           <div>
             <h2 className="text-lg text-white">Call us</h2>
             <ul className="mt-3 space-y-2">
@@ -108,5 +113,6 @@ export default async function ContactPage({
         </div>
       </div>
     </div>
+    </>
   );
 }

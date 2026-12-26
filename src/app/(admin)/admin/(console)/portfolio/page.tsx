@@ -117,7 +117,7 @@ export default function AdminPortfolioPage() {
 
   return (
     <>
-      <AdminTitle title="Our work (Job showcase)">
+      <AdminTitle title="Gallery (Job showcase)">
         {canEdit && (
           <Button variant="gold" onClick={() => open("new")}>
             Add job photo
