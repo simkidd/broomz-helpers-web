@@ -21,7 +21,7 @@ export function SiteFooter({
   contact: Contact;
 }) {
   return (
-    <footer className="border-t-2 border-line bg-navy text-white/80 ">
+    <footer className="border-t-2 border-line bg-navy text-white/80 relative">
       <div className="container-x grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-4">
           <EmpireLogo className="w-28! sm:w-32!" />
@@ -47,8 +47,9 @@ export function SiteFooter({
           <ul className="mt-4 space-y-2 text-sm">
             {[
               ["/about", "About"],
+              ["/work", "Our work"],
               ["/booking", "Book a service"],
-              ["/products", "Products"],
+              ["/products", "Shop"],
               ["/contact", "Contact"],
             ].map(([h, l]) => (
               <li key={h}>

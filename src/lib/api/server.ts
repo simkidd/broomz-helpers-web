@@ -12,11 +12,12 @@ export class ServerApiError extends Error {
   }
 }
 
-/** Server-component fetch with ISR caching. Failures throw — pages render an honest error state, never fake data. */
-export async function serverGet<T>(path: string, revalidate = 60): Promise<T> {
+/** Server-component fetch with no-store so admin updates reflect immediately. Failures throw — pages render an honest error state, never fake data. */
+export async function serverGet<T>(path: string, _revalidate = 0): Promise<T> {
+  void _revalidate;
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
+    res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
   } catch {
     throw new ServerApiError(0, "The service is temporarily unreachable.");
   }

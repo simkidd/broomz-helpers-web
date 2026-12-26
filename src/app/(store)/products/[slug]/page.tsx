@@ -63,9 +63,7 @@ export default async function ProductPage({ params }: Props) {
       </nav>
 
       <div className="grid gap-10 border-2 border-line bg-white p-6 brutal-shadow-sm lg:grid-cols-2 lg:p-10">
-        <div className={!inStock ? "grayscale opacity-65" : undefined}>
-          <ProductImageGallery key={p.id} images={p.images} productName={p.name} />
-        </div>
+        <ProductImageGallery key={p.id} images={p.images} productName={p.name} />
         <div className="flex flex-col">
           <div className="flex flex-wrap items-center gap-2">
             <span

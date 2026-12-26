@@ -49,17 +49,9 @@ export default function CategoriesPage() {
     queryFn: adminApi.categories,
     enabled: canEdit,
   });
-
-  if (user && !canEdit) {
-    return (
-      <ErrorState
-        title="Access denied"
-        message="Only Super Admins can manage service categories."
-      />
-    );
-  }
   const [editing, setEditing] = useState<Category | null | undefined>();
   const [deleting, setDeleting] = useState<Category | null>(null);
+  const [deactivatePrompt, setDeactivatePrompt] = useState<Category | null>(null);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["categories-admin"] });
@@ -82,8 +74,33 @@ export default function CategoriesPage() {
       setDeleting(null);
       await refresh();
     },
+    onError: (error: ApiError, id: string) => {
+      if (error.status === 409 && deleting?.id === id) {
+        setDeactivatePrompt(deleting);
+        setDeleting(null);
+        return;
+      }
+      toast.error(error.message);
+    },
+  });
+  const deactivate = useMutation({
+    mutationFn: (id: string) => adminApi.categoryUpdate(id, { isActive: false }),
+    onSuccess: async () => {
+      toast.success("Category deactivated");
+      setDeactivatePrompt(null);
+      await refresh();
+    },
     onError: (error: ApiError) => toast.error(error.message),
   });
+
+  if (user && !canEdit) {
+    return (
+      <ErrorState
+        title="Access denied"
+        message="Only Super Admins can manage service categories."
+      />
+    );
+  }
 
   return (
     <>
@@ -182,8 +199,17 @@ export default function CategoriesPage() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         title="Delete category?"
-        message={`${deleting?.name ?? "This category"} will be permanently deleted. Categories with linked services or products cannot be deleted; deactivate them or move their contents first.`}
+        message={`${deleting?.name ?? "This category"} will be permanently deleted if it has no linked services or products.`}
         loading={remove.isPending}
+      />
+      <ConfirmDialog
+        open={!!deactivatePrompt}
+        onClose={() => setDeactivatePrompt(null)}
+        onConfirm={() => deactivatePrompt && deactivate.mutate(deactivatePrompt.id)}
+        title="Deactivate category instead?"
+        message={`${deactivatePrompt?.name ?? "This category"} has linked services or products and cannot be deleted. Deactivate it instead?`}
+        confirmLabel="Deactivate category"
+        loading={deactivate.isPending}
       />
     </>
   );

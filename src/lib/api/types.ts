@@ -42,6 +42,36 @@ export interface AuditLog {
   createdAt: string;
 }
 
+export interface Testimonial {
+  id: string;
+  customerName: string;
+  roleOrLocation: string | null;
+  serviceName: string | null;
+  rating: number;
+  quote: string;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  categoryId: string | null;
+  category: { id: string; name: string; slug: string } | null;
+  serviceName: string | null;
+  location: string | null;
+  summary: string | null;
+  imageUrl: string;
+  beforeImageUrl: string | null;
+  completedAt: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   statusCode: number;
@@ -108,6 +138,36 @@ export interface AuditLog {
   ipAddress: string | null;
   userAgent: string | null;
   createdAt: string;
+}
+
+export interface Testimonial {
+  id: string;
+  customerName: string;
+  roleOrLocation: string | null;
+  serviceName: string | null;
+  rating: number;
+  quote: string;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  categoryId: string | null;
+  category: { id: string; name: string; slug: string } | null;
+  serviceName: string | null;
+  location: string | null;
+  summary: string | null;
+  imageUrl: string;
+  beforeImageUrl: string | null;
+  completedAt: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface BookingField {

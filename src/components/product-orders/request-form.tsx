@@ -41,8 +41,8 @@ const FALLBACK_SHIPPING_OPTIONS: ShippingOption[] = [
   },
   {
     id: "SAME_DAY",
-    label: "Same-day Lagos dispatch",
-    description: "For orders placed before 2:00 PM within Lagos",
+    label: "Same-day Uyo dispatch",
+    description: "For orders placed before 2:00 PM within Uyo",
     priceKobo: 750_000,
   },
   {

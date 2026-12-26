@@ -1,5 +1,5 @@
 import { api } from "../client";
-import type { Category, Role } from "../types";
+import type { Category, PortfolioItem, Role, Testimonial } from "../types";
 
 export const adminApi = {
   dashboard: (params?: { days?: number }) =>
@@ -44,4 +44,16 @@ export const adminApi = {
     api.post("/admin/availability/blocked-dates", body),
   unblockDate: (id: string) =>
     api.delete(`/admin/availability/blocked-dates/${id}`),
+  portfolioList: () => api.get<PortfolioItem[]>("/admin/portfolio"),
+  portfolioCreate: (body: object) =>
+    api.post<PortfolioItem>("/admin/portfolio", body),
+  portfolioUpdate: (id: string, body: object) =>
+    api.patch<PortfolioItem>(`/admin/portfolio/${id}`, body),
+  portfolioRemove: (id: string) => api.delete(`/admin/portfolio/${id}`),
+  testimonialsList: () => api.get<Testimonial[]>("/admin/testimonials"),
+  testimonialCreate: (body: object) =>
+    api.post<Testimonial>("/admin/testimonials", body),
+  testimonialUpdate: (id: string, body: object) =>
+    api.patch<Testimonial>(`/admin/testimonials/${id}`, body),
+  testimonialRemove: (id: string) => api.delete(`/admin/testimonials/${id}`),
 };

@@ -21,11 +21,28 @@ export default function ProductsPage() {
   const list = useAdminList<Product>('admin-products', '/admin/products');
   const [editing, setEditing] = useState<{ p: Product | null } | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
+  const [deactivatePrompt, setDeactivatePrompt] = useState<Product | null>(null);
   const remove = useMutation({
     mutationFn: (id: string) => productsApi.adminRemove(id),
     onSuccess: () => {
       toast.success('Product deleted');
       setDeleting(null);
+      void list.refetch();
+    },
+    onError: (e: ApiError, id: string) => {
+      if (e.status === 409 && deleting?.id === id) {
+        setDeactivatePrompt(deleting);
+        setDeleting(null);
+        return;
+      }
+      toast.error(e.message);
+    },
+  });
+  const deactivate = useMutation({
+    mutationFn: (id: string) => productsApi.adminUpdate(id, { isActive: false }),
+    onSuccess: () => {
+      toast.success('Product deactivated');
+      setDeactivatePrompt(null);
       void list.refetch();
     },
     onError: (e: ApiError) => toast.error(e.message),
@@ -56,8 +73,17 @@ export default function ProductsPage() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         title="Delete product?"
-        message={`${deleting?.name ?? 'This product'} will be removed permanently if it has no booking or product-order history. If it has been used, the API will prevent deletion; deactivate it instead.`}
+        message={`${deleting?.name ?? 'This product'} will be removed permanently if it has no booking or product-order history.`}
         loading={remove.isPending}
+      />
+      <ConfirmDialog
+        open={!!deactivatePrompt}
+        onClose={() => setDeactivatePrompt(null)}
+        onConfirm={() => deactivatePrompt && deactivate.mutate(deactivatePrompt.id)}
+        title="Deactivate product instead?"
+        message={`${deactivatePrompt?.name ?? 'This product'} appears in existing orders and cannot be permanently deleted. Deactivate it to hide it from the store?`}
+        confirmLabel="Deactivate product"
+        loading={deactivate.isPending}
       />
     </>
   );

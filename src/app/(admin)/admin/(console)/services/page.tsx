@@ -33,11 +33,28 @@ export default function ServicesPage() {
   const cats = useQuery({ queryKey: ['categories-admin'], queryFn: () => adminApi.categories() as Promise<Category[]> });
   const [editing, setEditing] = useState<{ svc: Service | null } | null>(null);
   const [deleting, setDeleting] = useState<Service | null>(null);
+  const [deactivatePrompt, setDeactivatePrompt] = useState<Service | null>(null);
   const remove = useMutation({
     mutationFn: (id: string) => servicesApi.adminRemove(id),
     onSuccess: () => {
       toast.success('Service deleted');
       setDeleting(null);
+      void list.refetch();
+    },
+    onError: (e: ApiError, id: string) => {
+      if (e.status === 409 && deleting?.id === id) {
+        setDeactivatePrompt(deleting);
+        setDeleting(null);
+        return;
+      }
+      toast.error(e.message);
+    },
+  });
+  const deactivate = useMutation({
+    mutationFn: (id: string) => servicesApi.adminUpdate(id, { isActive: false }),
+    onSuccess: () => {
+      toast.success('Service deactivated');
+      setDeactivatePrompt(null);
       void list.refetch();
     },
     onError: (e: ApiError) => toast.error(e.message),
@@ -69,8 +86,17 @@ export default function ServicesPage() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         title="Delete service?"
-        message={`${deleting?.name ?? 'This service'} will be permanently removed if it has no booking history. Services with bookings cannot be deleted; deactivate those instead.`}
+        message={`${deleting?.name ?? 'This service'} will be permanently removed if it has no booking history.`}
         loading={remove.isPending}
+      />
+      <ConfirmDialog
+        open={!!deactivatePrompt}
+        onClose={() => setDeactivatePrompt(null)}
+        onConfirm={() => deactivatePrompt && deactivate.mutate(deactivatePrompt.id)}
+        title="Deactivate service instead?"
+        message={`${deactivatePrompt?.name ?? 'This service'} has existing bookings and cannot be permanently deleted. Deactivate it to hide it from the website?`}
+        confirmLabel="Deactivate service"
+        loading={deactivate.isPending}
       />
     </>
   );

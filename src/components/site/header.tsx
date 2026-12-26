@@ -155,6 +155,7 @@ export function SiteHeader({
               </div>
             )}
           </div>
+          {link("/work", "Our work")}
           {link("/products", "Shop")}
           {link("/contact", "Contact")}
         </nav>
@@ -263,11 +264,19 @@ export function SiteHeader({
 
             <div className="container-x grid grid-cols-1 border-b-2 border-line">
               <Link
+                href="/work"
+                aria-current={pathname === "/work" ? "page" : undefined}
+                className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 text-xl font-black"
+              >
+                <span>04&nbsp; Our work</span>
+                <ArrowRight className="size-5" />
+              </Link>
+              <Link
                 href="/products"
                 aria-current={pathname === "/products" ? "page" : undefined}
                 className="flex min-h-20 items-center justify-between border-r-2 border-line py-4 text-xl font-black"
               >
-                <span>04&nbsp; Shop</span>
+                <span>05&nbsp; Shop</span>
                 <ArrowRight className="size-5" />
               </Link>
               <Link
@@ -275,7 +284,7 @@ export function SiteHeader({
                 aria-current={pathname === "/contact" ? "page" : undefined}
                 className="flex min-h-20 items-center justify-between py-4 text-xl font-black"
               >
-                <span>05&nbsp; Contact</span>
+                <span>06&nbsp; Contact</span>
                 <ArrowRight className="size-5" />
               </Link>
             </div>

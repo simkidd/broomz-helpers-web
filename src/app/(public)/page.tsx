@@ -1,22 +1,32 @@
 import Link from "next/link";
-import { ArrowRight, Check, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, MapPin, Phone, ShieldCheck, Star } from "lucide-react";
 import { Button, ErrorState, Photo } from "@/components/ui";
 import { ServiceIcon } from "@/components/site/service-icon";
 import { contactFrom } from "@/components/site/contact";
 import { serverGet, serverGetOrNull } from "@/lib/api/server";
-import type { Paginated, PublicSettings, Service } from "@/lib/api/types";
+import type {
+  Paginated,
+  PortfolioItem,
+  PublicSettings,
+  Service,
+  Testimonial,
+} from "@/lib/api/types";
 import { BRAND } from "@/lib/env";
 import { telHref } from "@/lib/format";
 import { isLegacyProductOrderService } from "@/lib/service-catalog";
 
 export default async function HomePage() {
-  const [svcRes, settings] = await Promise.all([
+  const [svcRes, settings, portfolio, testimonials] = await Promise.all([
     serverGet<Paginated<Service>>("/services?limit=50").catch(() => null),
     serverGetOrNull<PublicSettings>("/settings/public"),
+    serverGetOrNull<PortfolioItem[]>("/portfolio"),
+    serverGetOrNull<Testimonial[]>("/testimonials"),
   ]);
   const services = (svcRes?.data ?? []).filter(
     (service) => !isLegacyProductOrderService(service),
   );
+  const recentJobs = (portfolio ?? []).slice(0, 3);
+  const reviews = (testimonials ?? []).slice(0, 3);
   const contact = contactFrom(settings);
 
   return (
@@ -156,6 +166,100 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {recentJobs.length > 0 && (
+        <section className="border-t-2 border-line bg-white">
+          <div className="container-x py-12 lg:py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow">Our work</p>
+                <h2 className="mt-2 text-4xl sm:text-5xl">Recent jobs completed</h2>
+              </div>
+              <Button href="/work" variant="outline">
+                View all jobs <ArrowRight className="size-4" />
+              </Button>
+            </div>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {recentJobs.map((job) => (
+                <article
+                  key={job.id}
+                  className="flex flex-col border-2 border-line bg-paper brutal-shadow-sm"
+                >
+                  <Photo
+                    src={job.imageUrl}
+                    alt={job.title}
+                    className="aspect-[4/3] w-full border-b-2 border-line"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                  <div className="p-5">
+                    {(job.category?.name || job.serviceName) && (
+                      <span className="border border-navy bg-gold px-2 py-0.5 text-[11px] font-bold text-navy">
+                        {job.category?.name ?? job.serviceName}
+                      </span>
+                    )}
+                    <h3 className="mt-3 text-xl">{job.title}</h3>
+                    {job.location && (
+                      <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted">
+                        <MapPin className="size-3.5 text-navy" aria-hidden />
+                        {job.location}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {reviews.length > 0 && (
+        <section className="border-t-2 border-line bg-paper">
+          <div className="container-x py-12 lg:py-16">
+            <p className="eyebrow">Customer reviews</p>
+            <h2 className="mt-2 text-4xl sm:text-5xl">
+              Trusted by homes &amp; businesses
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {reviews.map((t) => (
+                <article
+                  key={t.id}
+                  className="flex flex-col justify-between border-2 border-line bg-white p-6 brutal-shadow-sm"
+                >
+                  <div>
+                    <div
+                      className="flex gap-0.5 text-gold-dark"
+                      aria-label={`${t.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: t.rating }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className="size-4 fill-current"
+                          aria-hidden
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-ink">
+                      “{t.quote}”
+                    </p>
+                  </div>
+                  <div className="mt-5 border-t border-line/20 pt-3">
+                    <p className="text-sm font-bold text-navy">
+                      {t.customerName}
+                    </p>
+                    {(t.roleOrLocation || t.serviceName) && (
+                      <p className="text-xs text-muted">
+                        {[t.roleOrLocation, t.serviceName]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="border-b-2 border-line bg-paper">
         <div className="container-x flex flex-col gap-8 py-12 md:flex-row md:items-end md:justify-between lg:py-16">
