@@ -59,6 +59,26 @@ export function unwrapPayload<T>(payload: T | { data: T }): T {
   return payload as T;
 }
 
+function protectedLoginPath(pathname: string): string | null {
+  if (
+    pathname.startsWith("/admin") &&
+    !pathname.startsWith("/admin/login") &&
+    !pathname.startsWith("/admin/forgot-password") &&
+    !pathname.startsWith("/admin/reset-password")
+  ) {
+    return `/admin/login?next=${encodeURIComponent(pathname)}`;
+  }
+  if (
+    pathname === "/account" ||
+    ["/account/bookings", "/account/product-orders", "/account/profile"].some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
+    )
+  ) {
+    return `/account/login?next=${encodeURIComponent(pathname)}`;
+  }
+  return null;
+}
+
 export function applySession(data: TokenPayload) {
   const payload = unwrapPayload(data);
   useAuthStore.getState().setSession(payload);
@@ -162,11 +182,9 @@ export async function refreshSession(): Promise<TokenPayload | null> {
       } catch (error) {
         processQueue(error);
         applyAnonymous();
-        if (
-          typeof window !== "undefined" &&
-          !isAuthPage(window.location.pathname)
-        ) {
-          window.location.href = "/account/login";
+        if (typeof window !== "undefined") {
+          const redirectTarget = protectedLoginPath(window.location.pathname);
+          if (redirectTarget) window.location.href = redirectTarget;
         }
         return null;
       } finally {
@@ -232,7 +250,8 @@ apiClient.interceptors.response.use(
 
       if (!refreshToken) {
         applyAnonymous();
-        if (!isAuthPage(pathname)) window.location.href = "/account/login";
+        const redirectTarget = protectedLoginPath(pathname);
+        if (redirectTarget) window.location.href = redirectTarget;
         throw normalizeAxiosError(error);
       }
 
