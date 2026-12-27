@@ -21,9 +21,11 @@ import type {
   Product,
   ProductOrder,
   ProductOrderCheckoutResponse,
+  ProductVariant,
   ShippingOption,
 } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
+import { isVariantAvailable, maxOrderQuantity } from "@/lib/product-helpers";
 import { useProductCartStore } from "@/stores/product-cart.store";
 
 const FALLBACK_SHIPPING_OPTIONS: ShippingOption[] = [
@@ -71,6 +73,7 @@ export function ProductOrderRequestForm() {
   const searchParams = useSearchParams();
   const mode = searchParams.get("mode");
   const initialProduct = searchParams.get("product");
+  const initialVariant = searchParams.get("variant");
   const isCartCheckout = mode === "cart";
   const isBuyNow = mode === "buy-now";
   const cartItems = useProductCartStore((state) => state.items);
@@ -86,6 +89,7 @@ export function ProductOrderRequestForm() {
     queryFn: () => productOrdersApi.shippingOptions(),
   });
   const shippingOptions = shippingQuery.data ?? FALLBACK_SHIPPING_OPTIONS;
+  const [mountedAt] = useState(() => Date.now());
   const [quantities, setQuantities] = useState<Record<string, number> | null>(
     null,
   );
@@ -132,27 +136,45 @@ export function ProductOrderRequestForm() {
     },
   });
 
-  const preselectedProduct = products.data?.data.find(
-    (item) =>
-      item.slug === initialProduct &&
-      item.stockQuantity >= item.minOrderQuantity,
+  const lineKey = (productId: string, variantId?: string) =>
+    variantId ? `${productId}:${variantId}` : productId;
+  const parseLineKey = (key: string) => {
+    const [productId, variantId] = key.split(":");
+    return { productId, variantId: variantId || undefined };
+  };
+  const allProducts = products.data?.data ?? [];
+  const productsById = new Map(allProducts.map((p) => [p.id, p]));
+  const preselectedProduct = allProducts.find(
+    (item) => item.slug === initialProduct,
   );
+  const preselectedVariant = preselectedProduct
+    ? (preselectedProduct.variants?.find((v) => v.id === initialVariant) ??
+      (preselectedProduct.variants?.length
+        ? preselectedProduct.variants[0]
+        : undefined))
+    : undefined;
+  const preselectedAvailable = preselectedProduct
+    ? isVariantAvailable(preselectedProduct, preselectedVariant)
+    : false;
   const requestedQuantity = Number(searchParams.get("quantity"));
   const directQuantity =
     Number.isInteger(requestedQuantity) && requestedQuantity > 0
       ? requestedQuantity
       : (preselectedProduct?.minOrderQuantity ?? 1);
   const cartQuantities = Object.fromEntries(
-    cartItems.map((item) => [item.productId, item.quantity]),
+    cartItems.map((item) => [
+      lineKey(item.productId, item.variantId),
+      item.quantity,
+    ]),
   );
   const selectedQuantities =
     quantities ??
     (isCartCheckout
       ? cartQuantities
-      : preselectedProduct
+      : preselectedProduct && preselectedAvailable
         ? {
-            [preselectedProduct.id]: Math.min(
-              preselectedProduct.stockQuantity,
+            [lineKey(preselectedProduct.id, preselectedVariant?.id)]: Math.min(
+              maxOrderQuantity(preselectedProduct, preselectedVariant),
               Math.max(preselectedProduct.minOrderQuantity, directQuantity),
             ),
           }
@@ -160,26 +182,50 @@ export function ProductOrderRequestForm() {
   const selected = Object.values(selectedQuantities).some(
     (quantity) => quantity > 0,
   );
-  const selectableProducts = (products.data?.data ?? []).filter((product) => {
-    if (isBuyNow) return product.slug === initialProduct;
-    if (isCartCheckout)
-      return cartItems.some((item) => item.productId === product.id);
-    return true;
-  });
+  const selectableLines = (() => {
+    if (isCartCheckout) {
+      return cartItems
+        .map((item) => {
+          const product = productsById.get(item.productId);
+          if (!product) return null;
+          const variant = product.variants?.find(
+            (v) => v.id === item.variantId,
+          );
+          return { product, variant };
+        })
+        .filter((entry): entry is { product: Product; variant: ProductVariant | undefined } => entry !== null);
+    }
+    const baseProducts = isBuyNow
+      ? allProducts.filter((product) => product.slug === initialProduct)
+      : allProducts;
+    return baseProducts.flatMap<{
+      product: Product;
+      variant: ProductVariant | undefined;
+    }>((product) => {
+      if (product.variants && product.variants.length > 0) {
+        const matchingVariants =
+          isBuyNow && initialVariant
+            ? product.variants.filter((v) => v.id === initialVariant)
+            : product.variants;
+        return matchingVariants.map((variant) => ({ product, variant }));
+      }
+      return [{ product, variant: undefined }];
+    });
+  })();
   const missingCartItems =
     isCartCheckout &&
-    cartItems.some(
-      (item) =>
-        !products.data?.data.some((product) => product.id === item.productId),
-    );
+    cartItems.some((item) => !productsById.has(item.productId));
   const invalidSelection = Object.entries(selectedQuantities).some(
-    ([productId, quantity]) => {
+    ([key, quantity]) => {
       if (quantity === 0) return false;
-      const product = products.data?.data.find((item) => item.id === productId);
+      const { productId, variantId } = parseLineKey(key);
+      const product = productsById.get(productId);
+      const variant = product?.variants?.find((v) => v.id === variantId);
       return (
         !product ||
+        !isVariantAvailable(product, variant) ||
         quantity < product.minOrderQuantity ||
-        quantity > product.stockQuantity
+        quantity > maxOrderQuantity(product, variant)
       );
     },
   );
@@ -190,22 +236,46 @@ export function ProductOrderRequestForm() {
     !products.isLoading &&
     !products.isError;
 
-  const includesQuoteOnlyProduct =
-    products.data?.data.some(
-      (product) =>
-        (selectedQuantities[product.id] ?? 0) > 0 && product.priceKobo === null,
-    ) ?? false;
+  const includesQuoteOnlyProduct = Object.entries(selectedQuantities).some(
+    ([key, quantity]) => {
+      if (quantity <= 0) return false;
+      const { productId, variantId } = parseLineKey(key);
+      const product = productsById.get(productId);
+      if (!product) return false;
+      const variant = product.variants?.find((v) => v.id === variantId);
+      return (variant ? variant.priceKobo : product.priceKobo) === null;
+    },
+  );
   const canCheckout = selected && !includesQuoteOnlyProduct;
-  const selectedTotalKobo = (products.data?.data ?? []).reduce(
-    (total, product) =>
-      total + (product.priceKobo ?? 0) * (selectedQuantities[product.id] ?? 0),
+  const selectedTotalKobo = Object.entries(selectedQuantities).reduce(
+    (total, [key, quantity]) => {
+      if (quantity <= 0) return total;
+      const { productId, variantId } = parseLineKey(key);
+      const product = productsById.get(productId);
+      if (!product) return total;
+      const variant = product.variants?.find((v) => v.id === variantId);
+      const unitPrice = (variant ? variant.priceKobo : product.priceKobo) ?? 0;
+      return total + unitPrice * quantity;
+    },
+    0,
+  );
+  const maxPrepDays = Object.entries(selectedQuantities).reduce(
+    (max, [key, quantity]) => {
+      if (quantity <= 0) return max;
+      const { productId } = parseLineKey(key);
+      const product = productsById.get(productId);
+      if (!product || !product.madeToOrder) return max;
+      return Math.max(max, product.prepDays ?? 0);
+    },
     0,
   );
   const selectedShipping =
     shippingOptions.find((option) => option.id === contact.shippingOption) ??
     shippingOptions[0];
   const orderGrandTotalKobo = selectedTotalKobo + selectedShipping.priceKobo;
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const minDeliveryDateIso = new Date(mountedAt + maxPrepDays * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
 
   const submit = useMutation<
     ProductOrder | ProductOrderCheckoutResponse,
@@ -225,7 +295,12 @@ export function ProductOrderRequestForm() {
         customerNotes: contact.customerNotes || undefined,
         items: Object.entries(selectedQuantities)
           .filter(([, quantity]) => quantity > 0)
-          .map(([productId, quantity]) => ({ productId, quantity })),
+          .map(([key, quantity]) => {
+            const { productId, variantId } = parseLineKey(key);
+            return variantId
+              ? { productId, variantId, quantity }
+              : { productId, quantity };
+          }),
       };
       return canCheckout
         ? productOrdersApi.checkout(body)
@@ -417,13 +492,19 @@ export function ProductOrderRequestForm() {
   const updateContact = (key: keyof ContactDetails, value: string) =>
     setContact((current) => ({ ...current, [key]: value }));
 
-  const updateQuantity = (product: Product, quantity: number) => {
-    const nextQuantity = Math.min(product.stockQuantity, Math.max(0, quantity));
+  const updateQuantity = (
+    product: Product,
+    variant: ProductVariant | undefined,
+    quantity: number,
+  ) => {
+    const maxQty = maxOrderQuantity(product, variant);
+    const nextQuantity = Math.min(maxQty, Math.max(0, quantity));
+    const key = lineKey(product.id, variant?.id);
     setQuantities((current) => ({
       ...(current ?? selectedQuantities),
-      [product.id]: nextQuantity,
+      [key]: nextQuantity,
     }));
-    if (isCartCheckout) setCartQuantity(product.id, nextQuantity);
+    if (isCartCheckout) setCartQuantity(product.id, nextQuantity, variant?.id);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -445,7 +526,7 @@ export function ProductOrderRequestForm() {
             title="Couldn’t load products"
             onRetry={() => void products.refetch()}
           />
-        ) : selectableProducts.length === 0 ? (
+        ) : selectableLines.length === 0 ? (
           <div className="border border-dashed border-line p-6 text-muted">
             <p>
               {missingCartItems
@@ -483,39 +564,50 @@ export function ProductOrderRequestForm() {
               </p>
             )}
             <ul className="mt-5 divide-y divide-line border-y border-line bg-white">
-              {selectableProducts.map((product) => {
-                const quantity = selectedQuantities[product.id] ?? 0;
+              {selectableLines.map(({ product, variant }) => {
+                const key = lineKey(product.id, variant?.id);
+                const quantity = selectedQuantities[key] ?? 0;
+                const available = isVariantAvailable(product, variant);
+                const maxQty = maxOrderQuantity(product, variant);
+                const unitPrice = variant
+                  ? variant.priceKobo
+                  : product.priceKobo;
+                const displayName = variant
+                  ? `${product.name} (${variant.label})`
+                  : product.name;
                 return (
                   <li
-                    key={product.id}
+                    key={key}
                     className="flex flex-wrap items-center justify-between gap-3 p-4"
                   >
                     <div>
-                      <p className="font-medium text-navy">{product.name}</p>
+                      <p className="font-medium text-navy">{displayName}</p>
                       <p className="text-sm text-muted">
-                        {product.priceKobo !== null
-                          ? `${formatKobo(product.priceKobo)}${product.unit ? ` / ${product.unit}` : ""}`
+                        {unitPrice !== null
+                          ? `${formatKobo(unitPrice)}${!variant && product.unit ? ` / ${product.unit}` : ""}`
                           : "Price on request"}
-                        {product.stockQuantity < product.minOrderQuantity &&
-                          " · Out of stock"}
-                        {product.stockQuantity >= product.minOrderQuantity &&
-                          " · In stock"}
-                        {product.stockQuantity >= product.minOrderQuantity &&
+                        {!available && " · Out of stock"}
+                        {available &&
+                          (product.madeToOrder && product.prepDays > 0
+                            ? ` · Prepared fresh · Ready in ${product.prepDays} ${product.prepDays === 1 ? "day" : "days"}`
+                            : " · In stock")}
+                        {available &&
                           ` · Minimum order ${product.minOrderQuantity}`}
                       </p>
                     </div>
                     <div
                       className="flex items-center gap-2"
                       role="group"
-                      aria-label={`Quantity of ${product.name}`}
+                      aria-label={`Quantity of ${displayName}`}
                     >
                       <button
                         type="button"
-                        aria-label={`Remove ${product.name}`}
+                        aria-label={`Remove ${displayName}`}
                         disabled={quantity === 0}
                         onClick={() =>
                           updateQuantity(
                             product,
+                            variant,
                             quantity <= product.minOrderQuantity
                               ? 0
                               : quantity - 1,
@@ -533,17 +625,15 @@ export function ProductOrderRequestForm() {
                       </span>
                       <button
                         type="button"
-                        aria-label={`Add ${product.name}`}
-                        disabled={
-                          product.stockQuantity < product.minOrderQuantity ||
-                          quantity >= product.stockQuantity
-                        }
+                        aria-label={`Add ${displayName}`}
+                        disabled={!available || quantity >= maxQty}
                         onClick={() =>
                           updateQuantity(
                             product,
+                            variant,
                             quantity === 0
                               ? product.minOrderQuantity
-                              : Math.min(product.stockQuantity, quantity + 1),
+                              : Math.min(maxQty, quantity + 1),
                           )
                         }
                         className="border border-line p-2 disabled:opacity-30"
@@ -719,13 +809,17 @@ export function ProductOrderRequestForm() {
           </Field>
           <Field
             label="Preferred delivery date"
-            help="Optional — choose when you’d like to receive your order."
+            help={
+              maxPrepDays > 0
+                ? `Prepared fresh items require at least ${maxPrepDays} ${maxPrepDays === 1 ? "day" : "days"} preparation before delivery.`
+                : "Optional — choose when you’d like to receive your order."
+            }
             className="sm:col-span-2"
           >
             {(props) => (
               <Input
                 type="date"
-                min={todayIso}
+                min={minDeliveryDateIso}
                 value={contact.deliveryDate}
                 onChange={(event) =>
                   updateContact("deliveryDate", event.target.value)

@@ -3,15 +3,29 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 export interface ProductCartItem {
   productId: string;
+  variantId?: string;
   quantity: number;
+}
+
+function sameCartLine(
+  a: { productId: string; variantId?: string },
+  productId: string,
+  variantId?: string,
+) {
+  return a.productId === productId && (a.variantId ?? undefined) === (variantId ?? undefined);
 }
 
 interface ProductCartState {
   items: ProductCartItem[];
   hydrated: boolean;
-  addItem: (productId: string, quantity: number, maxQuantity: number) => void;
-  setQuantity: (productId: string, quantity: number) => void;
-  removeItem: (productId: string) => void;
+  addItem: (
+    productId: string,
+    quantity: number,
+    maxQuantity: number,
+    variantId?: string,
+  ) => void;
+  setQuantity: (productId: string, quantity: number, variantId?: string) => void;
+  removeItem: (productId: string, variantId?: string) => void;
   clear: () => void;
   markHydrated: () => void;
 }
@@ -23,7 +37,7 @@ export const useProductCartStore = create<ProductCartState>()(
     (set) => ({
       items: [],
       hydrated: false,
-      addItem: (productId, quantity, maxQuantity) =>
+      addItem: (productId, quantity, maxQuantity, variantId) =>
         set((state) => {
           if (
             !Number.isInteger(quantity) ||
@@ -33,8 +47,8 @@ export const useProductCartStore = create<ProductCartState>()(
           )
             return state;
 
-          const current = state.items.find(
-            (item) => item.productId === productId,
+          const current = state.items.find((item) =>
+            sameCartLine(item, productId, variantId),
           );
           const nextQuantity = Math.min(
             maxQuantity,
@@ -43,25 +57,38 @@ export const useProductCartStore = create<ProductCartState>()(
           return {
             items: current
               ? state.items.map((item) =>
-                  item.productId === productId
+                  sameCartLine(item, productId, variantId)
                     ? { ...item, quantity: nextQuantity }
                     : item,
                 )
-              : [...state.items, { productId, quantity: nextQuantity }],
+              : [
+                  ...state.items,
+                  {
+                    productId,
+                    ...(variantId ? { variantId } : {}),
+                    quantity: nextQuantity,
+                  },
+                ],
           };
         }),
-      setQuantity: (productId, quantity) =>
+      setQuantity: (productId, quantity, variantId) =>
         set((state) => ({
           items:
             quantity > 0
               ? state.items.map((item) =>
-                  item.productId === productId ? { ...item, quantity } : item,
+                  sameCartLine(item, productId, variantId)
+                    ? { ...item, quantity }
+                    : item,
                 )
-              : state.items.filter((item) => item.productId !== productId),
+              : state.items.filter(
+                  (item) => !sameCartLine(item, productId, variantId),
+                ),
         })),
-      removeItem: (productId) =>
+      removeItem: (productId, variantId) =>
         set((state) => ({
-          items: state.items.filter((item) => item.productId !== productId),
+          items: state.items.filter(
+            (item) => !sameCartLine(item, productId, variantId),
+          ),
         })),
       clear: () => set({ items: [] }),
       markHydrated: () => set({ hydrated: true }),

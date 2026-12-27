@@ -6,7 +6,8 @@ import { Button, EmptyState, ErrorState, Photo } from "@/components/ui";
 import { ProductPurchaseActions } from "@/components/product-orders/product-purchase-actions";
 import { serverGet } from "@/lib/api/server";
 import type { Paginated, Product } from "@/lib/api/types";
-import { cn, formatKobo } from "@/lib/format";
+import { cn } from "@/lib/format";
+import { isVariantAvailable } from "@/lib/product-helpers";
 
 export const metadata: Metadata = {
   title: "Shop — Broomz Store",
@@ -166,7 +167,7 @@ export default async function ProductsPage({
           <>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {res.data.map((p) => {
-                const inStockNow = p.stockQuantity >= p.minOrderQuantity;
+                const inStockNow = isVariantAvailable(p);
                 return (
                   <li
                     key={p.id}
@@ -193,7 +194,7 @@ export default async function ProductsPage({
                             : "bg-zinc-200 text-zinc-700"
                         }`}
                       >
-                        {inStockNow ? "In stock" : "Out of stock"}
+                        {inStockNow ? "Available" : "Out of stock"}
                       </span>
                       {p.category?.name && (
                         <span className="absolute right-3 top-3 border border-navy bg-gold px-2 py-0.5 text-[11px] font-bold text-navy">
@@ -217,29 +218,7 @@ export default async function ProductsPage({
                         )}
                       </Link>
                       <div className="mt-4 border-t border-line/20 pt-3">
-                        <p className="font-serif text-xl font-black text-navy">
-                          {p.priceKobo !== null
-                            ? formatKobo(p.priceKobo)
-                            : "Price on request"}
-                          {p.priceKobo !== null && p.unit && (
-                            <span className="ml-1 font-sans text-xs font-normal text-muted">
-                              / {p.unit}
-                            </span>
-                          )}
-                        </p>
-                        {inStockNow ? (
-                          <ProductPurchaseActions product={p} compact />
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled
-                            className="mt-3 w-full opacity-50"
-                          >
-                            Out of stock
-                          </Button>
-                        )}
+                        <ProductPurchaseActions product={p} compact />
                       </div>
                     </div>
                   </li>

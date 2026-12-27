@@ -229,6 +229,14 @@ export interface Service {
   category: { id: string; name: string; slug: string };
 }
 
+export interface ProductVariant {
+  id: string;
+  label: string;
+  priceKobo: number | null;
+  stockQuantity: number;
+  sortOrder: number;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -239,10 +247,13 @@ export interface Product {
   priceKobo: number | null;
   minOrderQuantity: number;
   stockQuantity: number;
+  madeToOrder: boolean;
+  prepDays: number;
   isActive: boolean;
   sortOrder: number;
   categoryId: string | null;
   category?: { id: string; name: string; slug: string } | null;
+  variants?: ProductVariant[];
   images: { id: string; url: string; altText: string | null }[];
 }
 
@@ -256,6 +267,7 @@ export type ProductOrderStatus =
   | "REJECTED";
 
 export interface ProductOrderItem {
+  variantId?: string | null;
   description: string;
   quantity: number;
   unitPriceKobo: number | null;

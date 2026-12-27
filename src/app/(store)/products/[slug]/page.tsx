@@ -8,6 +8,7 @@ import { ProductPurchaseActions } from "@/components/product-orders/product-purc
 import { ServerApiError, serverGet } from "@/lib/api/server";
 import type { Product } from "@/lib/api/types";
 import { formatKobo } from "@/lib/format";
+import { displayProductPrice, isVariantAvailable } from "@/lib/product-helpers";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,7 +45,8 @@ export default async function ProductPage({ params }: Props) {
       </div>
     );
 
-  const inStock = p.stockQuantity >= p.minOrderQuantity;
+  const inStock = isVariantAvailable(p);
+  const priceInfo = displayProductPrice(p);
 
   return (
     <div className="container-x py-10 lg:py-14">
@@ -88,12 +90,21 @@ export default async function ProductPage({ params }: Props) {
           <h1 className="mt-4 text-3xl sm:text-4xl">{p.name}</h1>
 
           <p className="mt-4 font-serif text-3xl font-black text-navy">
-            {p.priceKobo !== null ? formatKobo(p.priceKobo) : "Price on request"}
-            {p.priceKobo !== null && p.unit && (
-              <span className="ml-1.5 font-sans text-sm font-normal text-muted">
-                / {p.unit}
+            {priceInfo.isStartingFrom && (
+              <span className="mr-1.5 font-sans text-sm font-normal text-muted">
+                From
               </span>
             )}
+            {priceInfo.priceKobo !== null
+              ? formatKobo(priceInfo.priceKobo)
+              : "Price on request"}
+            {priceInfo.priceKobo !== null &&
+              (!p.variants || p.variants.length === 0) &&
+              p.unit && (
+                <span className="ml-1.5 font-sans text-sm font-normal text-muted">
+                  / {p.unit}
+                </span>
+              )}
           </p>
 
           <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-muted">
@@ -108,9 +119,17 @@ export default async function ProductPage({ params }: Props) {
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Available stock</dt>
+              <dt className="text-muted">Availability</dt>
               <dd className="font-semibold text-navy">
-                {inStock ? `${p.stockQuantity} available` : "Currently out of stock"}
+                {!inStock
+                  ? "Currently out of stock"
+                  : p.madeToOrder
+                    ? p.prepDays > 0
+                      ? `Prepared fresh · Ready in ${p.prepDays} day${p.prepDays === 1 ? "" : "s"}`
+                      : "Prepared fresh to order"
+                    : p.variants?.length
+                      ? "Available in selected sizes"
+                      : `${p.stockQuantity} available`}
               </dd>
             </div>
           </dl>

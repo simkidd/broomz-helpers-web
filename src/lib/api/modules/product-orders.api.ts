@@ -20,7 +20,7 @@ export interface CreateProductOrderInput {
   paymentMethod?: "PAYSTACK" | "BANK_TRANSFER";
   deliveryNotes?: string;
   customerNotes?: string;
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; variantId?: string; quantity: number }[];
 }
 
 export interface LookupProductOrderInput {
